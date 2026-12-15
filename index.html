@@ -1315,45 +1315,6 @@
             showToast('Đã đăng xuất khỏi tài khoản.');
         }
 
-            activeAccountKey = cleanKey;
-            if (savedAccountsMap[cleanKey]) {
-                applyAccountSnapshot(savedAccountsMap[cleanKey]);
-                showToast(`Đã đăng nhập tài khoản "${cleanKey}" — khôi phục hành trình đã lưu!`);
-            } else {
-                const nickInputVal = document.getElementById('profile-nickname-input')?.value?.trim();
-                if (nickInputVal && userNickname === 'Người bạn nhỏ') {
-                    userNickname = nickInputVal;
-                }
-                savedAccountsMap[cleanKey] = buildAccountSnapshot();
-                showToast(`Đã tạo & lưu tài khoản "${cleanKey}"!`);
-            }
-
-            try {
-                localStorage.setItem('ngoloi_active_account_v1', activeAccountKey);
-                localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
-            } catch (e) {}
-
-            saveData();
-            updateDoorCounts();
-            renderConfideMessages();
-            refreshUserUI();
-        }
-
-        function logoutAccountSession() {
-            if (activeAccountKey && savedAccountsMap[activeAccountKey]) {
-                savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
-                try {
-                    localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
-                } catch (e) {}
-            }
-            activeAccountKey = '';
-            try {
-                localStorage.removeItem('ngoloi_active_account_v1');
-            } catch (e) {}
-            refreshUserUI();
-            showToast('Đã đăng xuất khỏi tài khoản lưu trữ.');
-        }
-
         function renderSavedAccountsChips() {
             const box = document.getElementById('saved-accounts-list');
             if (!box) return;
