@@ -264,31 +264,32 @@
                 </label>
                 <input id="profile-nickname-input" type="text" maxlength="32" placeholder="Ví dụ: An Nhiên, Mây Nhỏ..."
                        class="w-full px-3.5 py-2.5 rounded-lg bg-parchment-100 border border-brass-500/45 text-sm font-semibold text-ink-900 focus:outline-none focus:border-brass-600">
-                <p class="text-[11px] text-ink-600">
-                    Biệt danh sẽ hiển thị khi tâm sự và nhận lời nhắn từ Vòng Xoay Lời Nhắn Ấm.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2.5 text-center">
-                <div class="bg-parchment-100 rounded-lg p-2.5 border border-brass-500/30">
-                    <div id="modal-stat-completed" class="font-display font-bold text-lg text-moss-700">0</div>
-                    <div class="text-[11px] text-ink-600">Mẩu chuyện</div>
+            <div class="bg-parchment-100/90 rounded-xl p-3.5 border border-brass-500/30 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div id="auth-account-label" class="text-xs font-bold text-ink-900">Chế độ người dùng cá nhân</div>
+                    <span id="active-account-pill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-parchment-200 text-ink-800 border border-brass-500/30">
+                        Khách tạm
+                    </span>
                 </div>
-                <div class="bg-parchment-100 rounded-lg p-2.5 border border-brass-500/30">
-                    <div id="modal-stat-choices" class="font-display font-bold text-lg text-brass-700">0</div>
-                    <div class="text-[11px] text-ink-600">Lần mở lời</div>
-                </div>
-                <div class="bg-parchment-100 rounded-lg p-2.5 border border-brass-500/30">
-                    <div id="modal-stat-confide" class="font-display font-bold text-lg text-burgundy-700">0</div>
-                    <div class="text-[11px] text-ink-600">Dòng tâm sự</div>
-                </div>
-            </div>
-
-            <div class="bg-parchment-100/90 rounded-xl p-3.5 border border-brass-500/30 space-y-2">
-                <div id="auth-account-label" class="text-xs font-bold text-ink-900">Chế độ người dùng cá nhân</div>
                 <p id="auth-account-sub" class="text-[11px] text-ink-600 leading-relaxed">
-                    Bạn có thể đặt biệt danh ngay hoặc đăng nhập Google để lưu giữ dữ liệu cho lần sau.
+                    Đăng nhập bằng tên tài khoản / mã ghi nhớ hoặc Google để lưu biệt danh, tiến độ & tâm sự riêng cho lần quay lại sau.
                 </p>
+
+                <!-- Form đăng nhập / tạo tài khoản cá nhân lưu trực tiếp -->
+                <div id="local-account-login-box" class="space-y-2 pt-1 border-t border-brass-500/20">
+                    <label for="account-username-input" class="block text-[11px] font-bold text-ink-800">
+                        Tên đăng nhập / Tài khoản lưu trữ của bạn
+                    </label>
+                    <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                        <input id="account-username-input" type="text" maxlength="40" placeholder="Ví dụ: fuyu18, annhien2026..."
+                               class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-parchment-50 border border-brass-500/45 text-xs font-semibold text-ink-900 focus:outline-none focus:border-brass-600">
+                        <button type="button" onclick="loginLocalAccount()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shrink-0 transition-colors">
+                            Đăng nhập & Lưu
+                        </button>
+                    </div>
+                    <div id="saved-accounts-list" class="flex items-center gap-1.5 flex-wrap pt-0.5"></div>
+                </div>
+
                 <div class="flex items-center gap-2 pt-1 flex-wrap">
                     <button type="button" onclick="signInWithGoogleAccount()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-parchment-50 hover:bg-parchment-200 border border-brass-500/50 text-ink-900 transition-colors">
                         Đăng nhập Google
@@ -1129,6 +1130,8 @@
         let isWheelSpinning = false;
         let confideMessages = [];
         let userNickname = 'Người bạn nhỏ';
+        let activeAccountKey = '';
+        let savedAccountsMap = {};
         let activeCompartment = 'school';
         let currentScenario = null;
         let confidence = 50;
@@ -1161,18 +1164,28 @@
         function loadData() {
             try {
                 const savedScenarios = localStorage.getItem('ngoloi_scenarios_v1');
-                const savedCompleted = localStorage.getItem('ngoloi_completed_v1');
-                const savedNick = localStorage.getItem('ngoloi_nickname_v1');
-                const savedChoices = localStorage.getItem('ngoloi_choices_count_v1');
-                const savedSpins = localStorage.getItem('ngoloi_spins_count_v1');
-                const savedConfide = localStorage.getItem('ngoloi_confide_v1');
+                const savedAccountsRaw = localStorage.getItem('ngoloi_accounts_v1');
+                const savedActiveAcc = localStorage.getItem('ngoloi_active_account_v1') || '';
 
                 scenarios = savedScenarios ? JSON.parse(savedScenarios) : JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
-                completedIds = savedCompleted ? JSON.parse(savedCompleted) : [];
-                userNickname = savedNick && savedNick.trim() ? savedNick.trim() : 'Người bạn nhỏ';
-                choiceHistoryCount = savedChoices ? Number(savedChoices) || 0 : 0;
-                praiseSpinCount = savedSpins ? Number(savedSpins) || 0 : 0;
-                confideMessages = savedConfide ? JSON.parse(savedConfide) : [];
+                savedAccountsMap = savedAccountsRaw ? JSON.parse(savedAccountsRaw) : {};
+                activeAccountKey = savedActiveAcc;
+
+                if (activeAccountKey && savedAccountsMap[activeAccountKey]) {
+                    applyAccountSnapshot(savedAccountsMap[activeAccountKey]);
+                } else {
+                    const savedCompleted = localStorage.getItem('ngoloi_completed_v1');
+                    const savedNick = localStorage.getItem('ngoloi_nickname_v1');
+                    const savedChoices = localStorage.getItem('ngoloi_choices_count_v1');
+                    const savedSpins = localStorage.getItem('ngoloi_spins_count_v1');
+                    const savedConfide = localStorage.getItem('ngoloi_confide_v1');
+
+                    completedIds = savedCompleted ? JSON.parse(savedCompleted) : [];
+                    userNickname = savedNick && savedNick.trim() ? savedNick.trim() : 'Người bạn nhỏ';
+                    choiceHistoryCount = savedChoices ? Number(savedChoices) || 0 : 0;
+                    praiseSpinCount = savedSpins ? Number(savedSpins) || 0 : 0;
+                    confideMessages = savedConfide ? JSON.parse(savedConfide) : [];
+                }
             } catch (e) {
                 scenarios = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
                 completedIds = [];
@@ -1180,9 +1193,31 @@
                 choiceHistoryCount = 0;
                 praiseSpinCount = 0;
                 confideMessages = [];
+                savedAccountsMap = {};
+                activeAccountKey = '';
             }
             refreshUserUI();
             renderConfideMessages();
+        }
+
+        function applyAccountSnapshot(acc) {
+            userNickname = (acc && acc.nickname && acc.nickname.trim()) ? acc.nickname.trim() : 'Người bạn nhỏ';
+            completedIds = Array.isArray(acc && acc.completedIds) ? acc.completedIds : [];
+            choiceHistoryCount = Number(acc && acc.choiceHistoryCount) || 0;
+            praiseSpinCount = Number(acc && acc.praiseSpinCount) || 0;
+            confideMessages = Array.isArray(acc && acc.confideMessages) ? acc.confideMessages : [];
+        }
+
+        function buildAccountSnapshot() {
+            return {
+                accountKey: activeAccountKey,
+                nickname: userNickname,
+                completedIds: completedIds,
+                choiceHistoryCount: choiceHistoryCount,
+                praiseSpinCount: praiseSpinCount,
+                confideMessages: confideMessages.slice(-40),
+                updatedAt: Date.now()
+            };
         }
 
         function saveData() {
@@ -1193,9 +1228,90 @@
                 localStorage.setItem('ngoloi_choices_count_v1', String(choiceHistoryCount));
                 localStorage.setItem('ngoloi_spins_count_v1', String(praiseSpinCount));
                 localStorage.setItem('ngoloi_confide_v1', JSON.stringify(confideMessages));
+
+                if (activeAccountKey) {
+                    savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
+                    localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
+                    localStorage.setItem('ngoloi_active_account_v1', activeAccountKey);
+                }
             } catch (e) {}
             refreshUserUI();
             syncUserProfileToCloud();
+        }
+
+        function loginLocalAccount(presetKey) {
+            const inputEl = document.getElementById('account-username-input');
+            const raw = typeof presetKey === 'string'
+                ? presetKey
+                : (inputEl ? inputEl.value : '');
+            const cleanKey = String(raw || '').trim().toLowerCase();
+            if (!cleanKey) {
+                showToast('Bạn hãy nhập tên tài khoản để lưu nhé!');
+                if (inputEl) inputEl.focus();
+                return;
+            }
+
+            // Lưu dữ liệu hiện tại trước khi chuyển tài khoản nếu đang dùng tài khoản cũ
+            if (activeAccountKey && savedAccountsMap[activeAccountKey]) {
+                savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
+            }
+
+            activeAccountKey = cleanKey;
+            if (savedAccountsMap[cleanKey]) {
+                applyAccountSnapshot(savedAccountsMap[cleanKey]);
+                showToast(`Đã đăng nhập tài khoản "${cleanKey}" — khôi phục hành trình đã lưu!`);
+            } else {
+                const nickInputVal = document.getElementById('profile-nickname-input')?.value?.trim();
+                if (nickInputVal && userNickname === 'Người bạn nhỏ') {
+                    userNickname = nickInputVal;
+                }
+                savedAccountsMap[cleanKey] = buildAccountSnapshot();
+                showToast(`Đã tạo & lưu tài khoản "${cleanKey}"!`);
+            }
+
+            try {
+                localStorage.setItem('ngoloi_active_account_v1', activeAccountKey);
+                localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
+            } catch (e) {}
+
+            saveData();
+            updateDoorCounts();
+            renderConfideMessages();
+            refreshUserUI();
+        }
+
+        function logoutAccountSession() {
+            if (activeAccountKey && savedAccountsMap[activeAccountKey]) {
+                savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
+                try {
+                    localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
+                } catch (e) {}
+            }
+            activeAccountKey = '';
+            try {
+                localStorage.removeItem('ngoloi_active_account_v1');
+            } catch (e) {}
+            refreshUserUI();
+            showToast('Đã đăng xuất khỏi tài khoản lưu trữ.');
+        }
+
+        function renderSavedAccountsChips() {
+            const box = document.getElementById('saved-accounts-list');
+            if (!box) return;
+            const keys = Object.keys(savedAccountsMap);
+            if (keys.length === 0) {
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = `<span class="text-[10px] text-ink-600 mr-1">Đã lưu:</span>` + keys.slice(0, 6).map(k => {
+                const isCurr = k === activeAccountKey;
+                return `
+                    <button type="button" onclick="loginLocalAccount('${escapeHtml(k)}')"
+                            class="px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${isCurr ? 'bg-moss-700 text-parchment-50 border-brass-300' : 'bg-parchment-50 hover:bg-parchment-200 text-ink-800 border-brass-500/35'}">
+                        @${escapeHtml(k)}
+                    </button>
+                `;
+            }).join('');
         }
 
         function refreshUserUI() {
@@ -1210,6 +1326,10 @@
             if (mNick && document.activeElement !== mNick) {
                 mNick.value = userNickname;
             }
+            const accInput = document.getElementById('account-username-input');
+            if (accInput && document.activeElement !== accInput && activeAccountKey) {
+                accInput.value = activeAccountKey;
+            }
             const mComp = document.getElementById('modal-stat-completed');
             if (mComp) mComp.textContent = completedIds.length;
             const mCh = document.getElementById('modal-stat-choices');
@@ -1218,22 +1338,44 @@
             if (mCf) mCf.textContent = confideMessages.length;
 
             const badge = document.getElementById('cloud-status-badge');
+            const activePill = document.getElementById('active-account-pill');
             const authLabel = document.getElementById('auth-account-label');
             const authSub = document.getElementById('auth-account-sub');
             const signOutBtn = document.getElementById('google-signout-btn');
+
+            renderSavedAccountsChips();
 
             if (fbUser && !fbUser.isAnonymous) {
                 if (badge) {
                     badge.textContent = 'Google';
                     badge.classList.remove('hidden');
                 }
+                if (activePill) activePill.textContent = `Google: ${fbUser.displayName || fbUser.email || userNickname}`;
                 if (authLabel) authLabel.textContent = `Đã đăng nhập: ${fbUser.displayName || fbUser.email || userNickname}`;
                 if (authSub) authSub.textContent = 'Biệt danh, tiến độ & tâm sự của bạn đang được lưu đồng bộ trên tài khoản.';
-                if (signOutBtn) signOutBtn.classList.remove('hidden');
+                if (signOutBtn) {
+                    signOutBtn.textContent = 'Đăng xuất';
+                    signOutBtn.onclick = signOutGoogleAccount;
+                    signOutBtn.classList.remove('hidden');
+                }
+            } else if (activeAccountKey) {
+                if (badge) {
+                    badge.textContent = `@${activeAccountKey}`;
+                    badge.classList.remove('hidden');
+                }
+                if (activePill) activePill.textContent = `Tài khoản: @${activeAccountKey}`;
+                if (authLabel) authLabel.textContent = `Đang đăng nhập tài khoản @${activeAccountKey}`;
+                if (authSub) authSub.textContent = 'Mọi thay đổi về biệt danh, số mẩu chuyện đã thử, vòng xoay và tâm sự đều tự lưu cho tài khoản này.';
+                if (signOutBtn) {
+                    signOutBtn.textContent = 'Đăng xuất tài khoản';
+                    signOutBtn.onclick = logoutAccountSession;
+                    signOutBtn.classList.remove('hidden');
+                }
             } else {
                 if (badge) badge.classList.add('hidden');
+                if (activePill) activePill.textContent = 'Khách tạm';
                 if (authLabel) authLabel.textContent = 'Chế độ người dùng cá nhân';
-                if (authSub) authSub.textContent = 'Bạn có thể đặt biệt danh ngay hoặc đăng nhập Google để lưu giữ dữ liệu cho lần sau.';
+                if (authSub) authSub.textContent = 'Nhập tên tài khoản để lưu trữ hành trình riêng cho lần sau, hoặc đăng nhập Google nếu có.';
                 if (signOutBtn) signOutBtn.classList.add('hidden');
             }
         }
