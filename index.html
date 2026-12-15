@@ -197,6 +197,8 @@
 
         .wheel-disc {
             transition: transform 4.2s cubic-bezier(0.16, 0.88, 0.22, 1);
+            will-change: transform;
+            transform-origin: center center;
             background: conic-gradient(
                 #2E473B 0deg 60deg,
                 #FAF7F2 60deg 120deg,
@@ -510,6 +512,11 @@
                 <div class="bg-parchment-50 rounded-2xl p-6 sm:p-8 vintage-frame">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
                         <div class="lg:col-span-5 flex flex-col items-center justify-center space-y-4">
+                            <div class="relative w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center">
+                                <!-- Kim chỉ đồng thau phía trên -->
+                                <div class="absolute -top-3 z-20 text-2xl drop-shadow-md select-none text-burgundy-700">
+                                    ▼
+                                </div>
                                 <!-- Viền đồng bao quanh vòng xoay -->
                                 <div class="wheel-outer-rim w-full h-full rounded-full p-2.5 flex items-center justify-center">
                                     <div id="praise-wheel-disc" class="wheel-disc w-full h-full rounded-full border-2 border-brass-300 relative flex items-center justify-center shadow-inner">
@@ -1523,6 +1530,9 @@
 
         function spinPraiseWheel() {
             if (isWheelSpinning) return;
+            const disc = document.getElementById('praise-wheel-disc');
+            if (!disc) return;
+
             isWheelSpinning = true;
 
             const nextIdx = Math.floor(Math.random() * PRAISE_QUOTES.length);
@@ -1534,18 +1544,27 @@
             const delta = ((targetAngle - currentMod + 360) % 360) + extraSpins;
             currentWheelRotation += delta;
 
-            const disc = document.getElementById('praise-wheel-disc');
-            if (disc) {
+            requestAnimationFrame(() => {
                 disc.style.transform = `rotate(${currentWheelRotation}deg)`;
-            }
+            });
 
-            setTimeout(() => {
-                const quote = PRAISE_QUOTES[currentPraiseIndex];
-                praiseSpinCount += 1;
-                document.getElementById('praise-quote-category').innerHTML = `✦ ${quote.tag} dành cho <span id="praise-nickname-span">${escapeHtml(userNickname)}</span>`;
-                document.getElementById('praise-quote-text').textContent = `“${quote.text}”`;
-                saveData();
-                isWheelSpinning = false;
+            clearTimeout(window._wheelSpinTimer);
+            window._wheelSpinTimer = setTimeout(() => {
+                try {
+                    const quote = PRAISE_QUOTES[currentPraiseIndex] || PRAISE_QUOTES[0];
+                    praiseSpinCount += 1;
+                    const catEl = document.getElementById('praise-quote-category');
+                    const txtEl = document.getElementById('praise-quote-text');
+                    if (catEl) {
+                        catEl.innerHTML = `✦ ${quote.tag} dành cho <span id="praise-nickname-span">${escapeHtml(userNickname)}</span>`;
+                    }
+                    if (txtEl) {
+                        txtEl.textContent = `“${quote.text}”`;
+                    }
+                    saveData();
+                } finally {
+                    isWheelSpinning = false;
+                }
             }, 4250);
         }
 
