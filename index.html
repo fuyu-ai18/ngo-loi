@@ -197,7 +197,6 @@
 
         .wheel-disc {
             transition: transform 4.2s cubic-bezier(0.16, 0.88, 0.22, 1);
-            will-change: transform;
             transform-origin: center center;
             background: conic-gradient(
                 #2E473B 0deg 60deg,
@@ -522,7 +521,6 @@
                                     <div id="praise-wheel-disc" class="wheel-disc w-full h-full rounded-full border-2 border-brass-300 relative flex items-center justify-center shadow-inner">
                                         <!-- Các vạch chia 6 nhánh -->
                                         <div class="absolute inset-0 rounded-full border border-brass-600/20 pointer-events-none"></div>
-                                        <div class="absolute inset-0 rounded-full pointer-events-none" style="background: repeating-conic-gradient(from -1deg, rgba(212, 175, 55, 0.55) 0deg 2deg, transparent 2deg 60deg);"></div>
                                         <!-- Nút bấm trung tâm -->
                                         <button onclick="spinPraiseWheel()" id="spin-wheel-btn"
                                                 class="z-10 w-20 h-20 rounded-full bg-parchment-50 hover:bg-parchment-100 border-2 border-brass-600 text-ink-900 font-display font-bold text-xs shadow-lg flex flex-col items-center justify-center leading-tight transition-transform active:scale-95">
@@ -1183,30 +1181,40 @@
                 if (activeAccountKey && savedAccountsMap[activeAccountKey]) {
                     applyAccountSnapshot(savedAccountsMap[activeAccountKey]);
                 } else {
-                    const savedCompleted = localStorage.getItem('ngoloi_completed_v1');
-                    const savedNick = localStorage.getItem('ngoloi_nickname_v1');
-                    const savedChoices = localStorage.getItem('ngoloi_choices_count_v1');
-                    const savedSpins = localStorage.getItem('ngoloi_spins_count_v1');
-                    const savedConfide = localStorage.getItem('ngoloi_confide_v1');
-
-                    completedIds = savedCompleted ? JSON.parse(savedCompleted) : [];
-                    userNickname = savedNick && savedNick.trim() ? savedNick.trim() : 'Người bạn nhỏ';
-                    choiceHistoryCount = savedChoices ? Number(savedChoices) || 0 : 0;
-                    praiseSpinCount = savedSpins ? Number(savedSpins) || 0 : 0;
-                    confideMessages = savedConfide ? JSON.parse(savedConfide) : [];
+                    activeAccountKey = '';
+                    resetGuestStateOnly();
                 }
             } catch (e) {
                 scenarios = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
-                completedIds = [];
-                userNickname = 'Người bạn nhỏ';
-                choiceHistoryCount = 0;
-                praiseSpinCount = 0;
-                confideMessages = [];
                 savedAccountsMap = {};
                 activeAccountKey = '';
+                resetGuestStateOnly();
             }
             refreshUserUI();
             renderConfideMessages();
+        }
+
+        function resetGuestStateOnly() {
+            completedIds = [];
+            userNickname = 'Người bạn nhỏ';
+            choiceHistoryCount = 0;
+            praiseSpinCount = 0;
+            confideMessages = [];
+        }
+
+        function createFreshAccountSnapshot(accountKey, preferredNickname) {
+            const cleanNick = (preferredNickname && preferredNickname.trim())
+                ? preferredNickname.trim()
+                : 'Người bạn nhỏ';
+            return {
+                accountKey: accountKey,
+                nickname: cleanNick,
+                completedIds: [],
+                choiceHistoryCount: 0,
+                praiseSpinCount: 0,
+                confideMessages: [],
+                updatedAt: Date.now()
+            };
         }
 
         function applyAccountSnapshot(acc) {
@@ -1260,10 +1268,52 @@
                 return;
             }
 
-            // Lưu dữ liệu hiện tại trước khi chuyển tài khoản nếu đang dùng tài khoản cũ
-            if (activeAccountKey && savedAccountsMap[activeAccountKey]) {
+            // Lưu dữ liệu tài khoản cũ trước khi chuyển sang tài khoản khác
+            if (activeAccountKey && activeAccountKey !== cleanKey && savedAccountsMap[activeAccountKey]) {
                 savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
             }
+
+            activeAccountKey = cleanKey;
+            if (savedAccountsMap[cleanKey]) {
+                applyAccountSnapshot(savedAccountsMap[cleanKey]);
+                showToast(`Đã đăng nhập tài khoản "@${cleanKey}" — khôi phục dữ liệu riêng!`);
+            } else {
+                // Tài khoản mới hoàn toàn: bắt đầu từ 0 lời nhắn, 0 tiến độ, không mang dữ liệu từ tài khoản hay máy khác sang
+                const nickInputVal = document.getElementById('profile-nickname-input')?.value?.trim();
+                const freshSnap = createFreshAccountSnapshot(cleanKey, nickInputVal);
+                savedAccountsMap[cleanKey] = freshSnap;
+                applyAccountSnapshot(freshSnap);
+                showToast(`Đã tạo tài khoản mới "@${cleanKey}" (bắt đầu từ 0 lời nhắn)!`);
+            }
+
+            try {
+                localStorage.setItem('ngoloi_active_account_v1', activeAccountKey);
+                localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
+            } catch (e) {}
+
+            saveData();
+            updateDoorCounts();
+            renderConfideMessages();
+            refreshUserUI();
+        }
+
+        function logoutAccountSession() {
+            if (activeAccountKey && savedAccountsMap[activeAccountKey]) {
+                savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
+                try {
+                    localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
+                } catch (e) {}
+            }
+            activeAccountKey = '';
+            resetGuestStateOnly();
+            try {
+                localStorage.removeItem('ngoloi_active_account_v1');
+            } catch (e) {}
+            updateDoorCounts();
+            renderConfideMessages();
+            refreshUserUI();
+            showToast('Đã đăng xuất khỏi tài khoản.');
+        }
 
             activeAccountKey = cleanKey;
             if (savedAccountsMap[cleanKey]) {
@@ -1530,9 +1580,6 @@
 
         function spinPraiseWheel() {
             if (isWheelSpinning) return;
-            const disc = document.getElementById('praise-wheel-disc');
-            if (!disc) return;
-
             isWheelSpinning = true;
 
             const nextIdx = Math.floor(Math.random() * PRAISE_QUOTES.length);
@@ -1544,27 +1591,19 @@
             const delta = ((targetAngle - currentMod + 360) % 360) + extraSpins;
             currentWheelRotation += delta;
 
-            requestAnimationFrame(() => {
+            const disc = document.getElementById('praise-wheel-disc');
+            if (disc) {
                 disc.style.transform = `rotate(${currentWheelRotation}deg)`;
-            });
+            }
 
             clearTimeout(window._wheelSpinTimer);
             window._wheelSpinTimer = setTimeout(() => {
-                try {
-                    const quote = PRAISE_QUOTES[currentPraiseIndex] || PRAISE_QUOTES[0];
-                    praiseSpinCount += 1;
-                    const catEl = document.getElementById('praise-quote-category');
-                    const txtEl = document.getElementById('praise-quote-text');
-                    if (catEl) {
-                        catEl.innerHTML = `✦ ${quote.tag} dành cho <span id="praise-nickname-span">${escapeHtml(userNickname)}</span>`;
-                    }
-                    if (txtEl) {
-                        txtEl.textContent = `“${quote.text}”`;
-                    }
-                    saveData();
-                } finally {
-                    isWheelSpinning = false;
-                }
+                const quote = PRAISE_QUOTES[currentPraiseIndex];
+                praiseSpinCount += 1;
+                document.getElementById('praise-quote-category').innerHTML = `✦ ${quote.tag} dành cho <span id="praise-nickname-span">${escapeHtml(userNickname)}</span>`;
+                document.getElementById('praise-quote-text').textContent = `“${quote.text}”`;
+                saveData();
+                isWheelSpinning = false;
             }, 4250);
         }
 
