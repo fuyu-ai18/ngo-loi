@@ -48,7 +48,7 @@
                     }
                 }
             }
-        };
+        }
     </script>
     <style>
         body {
@@ -216,8 +216,8 @@
 
     <!-- HEADER CỔ ĐIỂN -->
     <header class="sticky top-0 z-30 bg-parchment-100/95 backdrop-blur-md border-b border-brass-500/30 shadow-xs">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
-            <button type="button" onclick="switchMode('play'); goHome();" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 py-3 flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
+            <button onclick="goHome();" class="flex items-center gap-3 text-left group focus:outline-none">
                 <div class="w-10 h-10 rounded-lg bg-moss-700 border border-brass-300 text-parchment-50 flex items-center justify-center font-display font-bold text-xl shadow-sm group-hover:bg-moss-800 transition-colors">
                     ✒
                 </div>
@@ -232,81 +232,96 @@
             </button>
 
             <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                <button type="button" id="nickname-header-btn" onclick="openProfileModal()" title="Đặt hoặc đổi biệt danh"
+                <button id="nickname-header-btn" onclick="openProfileModal()" title="Đặt hoặc đổi biệt danh & tài khoản"
                         class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-brass-500/45 bg-parchment-50 hover:bg-parchment-200 text-ink-900 transition-all flex items-center gap-1.5 shadow-2xs">
                     <span class="text-brass-600">✦</span>
                     <span>Biệt danh: <strong id="header-nickname-text" class="text-moss-800">Người bạn nhỏ</strong></span>
+                    <span id="cloud-status-badge" class="hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded bg-moss-50 text-moss-800 border border-moss-700/20">Đám mây</span>
                 </button>
 
-                <span id="progress-pill" class="hidden xl:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-parchment-200/80 text-ink-800 border border-brass-500/30">
+                <span id="progress-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-parchment-200/80 text-ink-800 border border-brass-500/30">
                     <span class="text-brass-600">✦</span>
                     Đã thử: <strong id="completed-count">0</strong>/<span id="total-count">0</span> mẩu chuyện
                 </span>
-
-                <button type="button" id="toggle-editor-btn" onclick="toggleAppMode()"
-                        class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-brass-500/50 bg-parchment-50 hover:bg-parchment-200 text-ink-900 transition-all flex items-center gap-1.5 shadow-2xs">
-                    <span id="mode-icon">🗝️</span>
-                    <span id="mode-label">Mở Bản chỉnh sửa</span>
-                </button>
             </div>
         </div>
     </header>
 
-    <!-- HỘP BIỆT DANH & LƯU TRÌNH CÁ NHÂN -->
+    <!-- HỘP BIỆT DANH & TÀI KHOẢN CÁ NHÂN -->
     <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-ink-900/55 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-parchment-50 rounded-2xl max-w-md w-full p-6 vintage-frame space-y-5 animate-page">
-            <div class="flex items-center justify-between border-b border-brass-500/30 pb-3">
+            <div class="flex items-start justify-between gap-3 border-b border-brass-500/25 pb-3">
                 <div>
-                    <span class="text-[11px] uppercase tracking-widest font-bold text-brass-600 block">Hồ sơ cá nhân</span>
-                    <h3 class="font-display text-xl font-bold text-ink-900">Biệt Danh & Hành Trình</h3>
+                    <span class="text-[11px] uppercase tracking-[0.18em] text-brass-600 font-bold block">Góc Riêng Của Bạn</span>
+                    <h3 class="font-display text-xl font-bold text-ink-900 mt-0.5">Biệt Danh & Lưu Hành Trình</h3>
                 </div>
-                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-lg bg-parchment-200 hover:bg-parchment-300 text-ink-900 font-bold text-sm">✕</button>
+                <button onclick="closeProfileModal()" class="text-ink-600 hover:text-ink-900 text-lg leading-none px-1.5 py-0.5">✕</button>
             </div>
 
             <div class="space-y-2">
-                <label class="block text-xs font-bold text-ink-800">Biệt danh hiển thị của bạn</label>
+                <label for="profile-nickname-input" class="block text-xs font-bold text-ink-800">
+                    Bạn muốn được gọi là gì?
+                </label>
                 <input id="profile-nickname-input" type="text" maxlength="32" placeholder="Ví dụ: An Nhiên, Mây Nhỏ..."
-                       class="w-full px-3.5 py-2.5 rounded-xl bg-parchment-100 border border-brass-500/45 text-sm font-semibold text-ink-900 focus:outline-none focus:border-brass-600">
-                <p class="text-[11px] text-ink-600">Dữ liệu biệt danh, mẩu chuyện đã thử và lời tâm sự sẽ được lưu lại trên trình duyệt của bạn cho lần mở sau.</p>
+                       class="w-full px-3.5 py-2.5 rounded-lg bg-parchment-100 border border-brass-500/45 text-sm font-semibold text-ink-900 focus:outline-none focus:border-brass-600">
+                <p class="text-[11px] text-ink-600">
+                    Biệt danh sẽ hiển thị khi tâm sự và nhận lời nhắn từ Vòng Xoay Lời Nhắn Ấm.
+                </p>
             </div>
 
             <div class="grid grid-cols-3 gap-2.5 text-center">
-                <div class="bg-parchment-100 p-3 rounded-xl border border-brass-500/30">
-                    <div id="modal-stat-completed" class="font-display text-lg font-bold text-moss-700">0</div>
+                <div class="bg-parchment-100 rounded-lg p-2.5 border border-brass-500/30">
+                    <div id="modal-stat-completed" class="font-display font-bold text-lg text-moss-700">0</div>
                     <div class="text-[11px] text-ink-600">Mẩu chuyện</div>
                 </div>
-                <div class="bg-parchment-100 p-3 rounded-xl border border-brass-500/30">
-                    <div id="modal-stat-choices" class="font-display text-lg font-bold text-brass-700">0</div>
-                    <div class="text-[11px] text-ink-600">Lượt đáp</div>
+                <div class="bg-parchment-100 rounded-lg p-2.5 border border-brass-500/30">
+                    <div id="modal-stat-choices" class="font-display font-bold text-lg text-brass-700">0</div>
+                    <div class="text-[11px] text-ink-600">Lần mở lời</div>
                 </div>
-                <div class="bg-parchment-100 p-3 rounded-xl border border-brass-500/30">
-                    <div id="modal-stat-confide" class="font-display text-lg font-bold text-burgundy-700">0</div>
+                <div class="bg-parchment-100 rounded-lg p-2.5 border border-brass-500/30">
+                    <div id="modal-stat-confide" class="font-display font-bold text-lg text-burgundy-700">0</div>
                     <div class="text-[11px] text-ink-600">Dòng tâm sự</div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-2.5 pt-2">
+            <div class="bg-parchment-100/90 rounded-xl p-3.5 border border-brass-500/30 space-y-2">
+                <div id="auth-account-label" class="text-xs font-bold text-ink-900">Chế độ người dùng cá nhân</div>
+                <p id="auth-account-sub" class="text-[11px] text-ink-600 leading-relaxed">
+                    Bạn có thể đặt biệt danh ngay hoặc đăng nhập Google để lưu giữ dữ liệu cho lần sau.
+                </p>
+                <div class="flex items-center gap-2 pt-1 flex-wrap">
+                    <button type="button" onclick="signInWithGoogleAccount()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-parchment-50 hover:bg-parchment-200 border border-brass-500/50 text-ink-900 transition-colors">
+                        Đăng nhập Google
+                    </button>
+                    <button id="google-signout-btn" type="button" onclick="signOutGoogleAccount()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-burgundy-700 hover:underline">
+                        Đăng xuất
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-brass-500/25">
                 <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-lg text-xs font-semibold border border-brass-500/40 bg-parchment-100 hover:bg-parchment-200 text-ink-800">
                     Đóng
                 </button>
                 <button type="button" onclick="saveNicknameFromModal()" class="px-5 py-2 rounded-lg text-xs font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60">
-                    ✦ Lưu biệt danh
+                    Lưu biệt danh
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- THÔNG BÁO NHANH -->
-    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-moss-800 text-parchment-50 border border-brass-300 px-4 py-3 rounded-lg shadow-xl text-sm flex items-center gap-2.5 animate-page max-w-sm">
+    <!-- THÔNG BÁO NHANH (TOAST MESSAGE) -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-moss-800 text-parchment-50 border border-brass-300 px-4 py-3 rounded-lg shadow-xl text-sm flex items-center gap-2.5 animate-page">
         <span class="text-brass-300">✦</span>
         <span id="toast-text">Đã lưu thay đổi.</span>
     </div>
 
     <!-- ========================================================= -->
-    <!-- KHU VỰC 1: CHẾ ĐỘ TRẢI NGHIỆM (BẢN CHÍNH CHO NGƯỜI XEM) -->
+    <!-- KHU VỰC TRẢI NGHIỆM (DÀNH CHO NGƯỜI XEM & CHƠI)          -->
     <!-- ========================================================= -->
     <main id="play-workspace" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
 
+        <!-- MÀN HÌNH CHÍNH: HÀNH LANG CÁNH CỬA GỖ CỔ ĐIỂN + VÒNG XOAY LỜI NHẮN ẤM + GÓC CHIA SẺ -->
         <section id="home-view" class="space-y-9 animate-page">
             <div class="bg-parchment-50 rounded-2xl p-6 sm:p-8 vintage-frame relative overflow-hidden">
                 <div class="max-w-3xl mx-auto text-center space-y-2.5">
@@ -323,7 +338,6 @@
                 </div>
             </div>
 
-            <!-- HÀNH LANG 4 CÁNH CỬA -->
             <div id="doors-hallway-view" class="space-y-8 animate-page">
                 <div class="text-center">
                     <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-ink-600 font-semibold bg-parchment-50 px-4 py-1.5 rounded-full border border-brass-500/35">
@@ -489,7 +503,7 @@
                     </div>
                 </div>
 
-                <!-- VÒNG XOAY LỜI NHẮN ẤM -->
+                <!-- VÒNG XOAY NHỎ KHEN NGỢI & TIẾP THÊM NĂNG LƯỢNG -->
                 <div class="bg-parchment-50 rounded-2xl p-6 sm:p-8 vintage-frame">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
                         <div class="lg:col-span-5 flex flex-col items-center justify-center space-y-4">
@@ -499,7 +513,8 @@
                                 </div>
                                 <div class="wheel-outer-rim w-full h-full rounded-full p-2.5 flex items-center justify-center">
                                     <div id="praise-wheel-disc" class="wheel-disc w-full h-full rounded-full border-2 border-brass-300 relative flex items-center justify-center shadow-inner">
-                                        <button type="button" onclick="spinPraiseWheel()" id="spin-wheel-btn"
+                                        <div class="absolute inset-0 rounded-full border border-brass-600/20 pointer-events-none"></div>
+                                        <button onclick="spinPraiseWheel()" id="spin-wheel-btn"
                                                 class="z-10 w-20 h-20 rounded-full bg-parchment-50 hover:bg-parchment-100 border-2 border-brass-600 text-ink-900 font-display font-bold text-xs shadow-lg flex flex-col items-center justify-center leading-tight transition-transform active:scale-95">
                                             <span class="text-brass-600 text-sm">✦</span>
                                             <span>Vòng Xoay</span>
@@ -524,15 +539,15 @@
 
                             <div class="bg-parchment-100 rounded-xl p-5 border border-brass-500/40 min-h-[112px] flex flex-col justify-center space-y-1.5">
                                 <div id="praise-quote-category" class="text-[11px] uppercase tracking-widest font-bold text-moss-700">
-                                    ✦ Lời nhắn dành cho <span id="praise-nickname-span">Người bạn nhỏ</span>
+                                    ✦ Một món quà nhỏ dành cho <span id="praise-nickname-span">bạn</span>
                                 </div>
                                 <p id="praise-quote-text" class="font-display italic text-lg sm:text-xl font-bold text-ink-900 leading-snug">
-                                    “Hôm nay bạn đã giỏi rồi, chỉ riêng việc bạn chịu lắng nghe lòng mình đã rất đáng quý.”
+                                    “Hôm nay bạn có một món quà lời nhắn ấm áp đang chờ được mở ra.”
                                 </p>
                             </div>
 
                             <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
-                                <button type="button" onclick="spinPraiseWheel()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shadow-xs transition-colors">
+                                <button onclick="spinPraiseWheel()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shadow-xs transition-colors">
                                     ✦ Quay nhận lời khen ấm áp
                                 </button>
                                 <span class="text-xs text-ink-600">
@@ -542,13 +557,46 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- GÓC CHIA SẺ & MÃ QR NHỎ GỌN -->
+                <div class="bg-parchment-50/95 rounded-2xl p-5 sm:p-6 border border-brass-500/40 shadow-xs">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-5">
+                        <div class="space-y-1 text-center sm:text-left">
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-brass-600 font-bold block">
+                                ❖ Góc Chia Sẻ
+                            </span>
+                            <h3 class="font-display text-lg sm:text-xl font-bold text-ink-900">
+                                Quét Mã QR Để Mở Nhanh Ngỏ Lời
+                            </h3>
+                            <p class="text-xs sm:text-sm text-ink-600 leading-relaxed max-w-xl">
+                                Dùng camera điện thoại quét mã bên cạnh hoặc sao chép đường link để gửi cho bạn bè, thầy cô cùng trải nghiệm.
+                            </p>
+                            <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <span id="share-link-preview" class="text-[11px] px-2.5 py-1 rounded bg-parchment-100 border border-brass-500/30 text-ink-800 font-mono break-all"></span>
+                                <button type="button" onclick="copyShareLink()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-parchment-100 hover:bg-parchment-200 border border-brass-500/40 text-ink-900 transition-colors">
+                                    Sao chép link
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-parchment-100 p-3 rounded-xl border border-brass-500/45 shadow-2xs shrink-0 flex flex-col items-center gap-1.5">
+                            <img id="qr-code-image"
+                                 src="https://api.qrserver.com/v1/create-qr-code/?size=148x148&margin=8&bgcolor=FAF7F2&color=241811&data=https%3A%2F%2Ffuyu-ai18.github.io%2Fngo-loi%2F"
+                                 alt="Mã QR trang web Ngỏ Lời"
+                                 onerror="renderFallbackQrSvg()"
+                                 class="w-32 h-32 rounded-lg bg-parchment-50 p-1 border border-brass-500/25 object-contain">
+                            <div id="qr-fallback-svg" class="hidden w-32 h-32 rounded-lg bg-parchment-50 p-1.5 border border-brass-500/25 items-center justify-center"></div>
+                            <span class="text-[10px] font-semibold text-brass-700 tracking-wide">Quét để mở trang</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- KHÔNG GIAN BÊN TRONG CÁNH CỬA -->
+            <!-- KHU VỰC 2: KHÔNG GIAN BÊN TRONG CÁNH CỬA -->
             <div id="room-interior-view" class="hidden space-y-6 animate-page">
                 <div class="bg-parchment-50 rounded-xl p-4 sm:p-5 border border-brass-500/40 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
-                        <button type="button" onclick="closeDoorToHallway()" class="px-3.5 py-2 rounded-lg bg-moss-700 hover:bg-moss-800 text-parchment-50 text-xs sm:text-sm font-semibold border border-brass-300/50 transition-colors flex items-center gap-1.5 shadow-2xs shrink-0">
+                        <button onclick="closeDoorToHallway()" class="px-3.5 py-2 rounded-lg bg-moss-700 hover:bg-moss-800 text-parchment-50 text-xs sm:text-sm font-semibold border border-brass-300/50 transition-colors flex items-center gap-1.5 shadow-2xs shrink-0">
                             <span>🚪</span> Khép cửa / Quay lại hành lang
                         </button>
                         <div>
@@ -560,16 +608,16 @@
                     </div>
 
                     <div class="flex items-center gap-2 flex-wrap">
-                        <button type="button" onclick="selectCompartment('school')" id="mini-door-school" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors">
+                        <button onclick="selectCompartment('school')" id="mini-door-school" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors">
                             🎙️ Cửa I
                         </button>
-                        <button type="button" onclick="selectCompartment('family')" id="mini-door-family" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors">
+                        <button onclick="selectCompartment('family')" id="mini-door-family" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors">
                             🏡 Cửa II
                         </button>
-                        <button type="button" onclick="selectCompartment('community')" id="mini-door-community" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors">
+                        <button onclick="selectCompartment('community')" id="mini-door-community" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors">
                             🌿 Cửa III
                         </button>
-                        <button type="button" onclick="selectCompartment('confide')" id="mini-door-confide" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors">
+                        <button onclick="selectCompartment('confide')" id="mini-door-confide" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors">
                             🌙 Chuyện Riêng Mình
                         </button>
                     </div>
@@ -586,7 +634,6 @@
 
                 <div id="scenario-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
 
-                <!-- PHÒNG TÂM SỰ CÙNG TRỢ LÝ AI -->
                 <div id="confide-ai-panel" class="hidden bg-parchment-50 rounded-2xl border border-brass-500/45 shadow-xs overflow-hidden">
                     <div class="px-5 py-4 bg-parchment-100 border-b border-brass-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
@@ -595,23 +642,23 @@
                             </div>
                             <div>
                                 <div class="font-display font-bold text-base text-ink-900">Người Lắng Nghe Trên Gác Nhỏ</div>
-                                <div class="text-xs text-ink-600">Tâm sự nhẹ nhàng, gỡ rối cảm xúc cùng bạn</div>
+                                <div class="text-xs text-ink-600">Tâm sự nhẹ nhàng, gỡ rối cảm xúc cùng bạn — không phán xét, không sáo rỗng</div>
                             </div>
                         </div>
-                        <button type="button" onclick="clearConfideHistory()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-brass-500/40 bg-parchment-50 hover:bg-parchment-200 text-ink-800 transition-colors self-start sm:self-auto">
+                        <button onclick="clearConfideHistory()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-brass-500/40 bg-parchment-50 hover:bg-parchment-200 text-ink-800 transition-colors self-start sm:self-auto">
                             Làm mới trang tâm sự
                         </button>
                     </div>
 
                     <div class="px-5 py-3 bg-parchment-100/60 border-b border-brass-500/20 flex items-center gap-2 overflow-x-auto">
                         <span class="text-[11px] font-bold text-brass-700 uppercase tracking-wider shrink-0">Gợi ý mở lời:</span>
-                        <button type="button" onclick="useConfidePrompt('Hôm nay mình thấy hơi mệt và ngại nói ra suy nghĩ thật của mình trong lớp.')" class="px-3 py-1 rounded-full text-xs bg-parchment-50 hover:bg-parchment-200 border border-brass-500/35 text-ink-800 shrink-0 transition-colors">
+                        <button onclick="useConfidePrompt('Hôm nay mình thấy hơi mệt và ngại nói ra suy nghĩ thật của mình trong lớp.')" class="px-3 py-1 rounded-full text-xs bg-parchment-50 hover:bg-parchment-200 border border-brass-500/35 text-ink-800 shrink-0 transition-colors">
                             Ngại nói suy nghĩ thật
                         </button>
-                        <button type="button" onclick="useConfidePrompt('Ở nhà dạo này có vài chuyện khiến mình thấy áp lực mà chưa biết mở lời sao với ba mẹ.')" class="px-3 py-1 rounded-full text-xs bg-parchment-50 hover:bg-parchment-200 border border-brass-500/35 text-ink-800 shrink-0 transition-colors">
+                        <button onclick="useConfidePrompt('Ở nhà dạo này có vài chuyện khiến mình thấy áp lực mà chưa biết mở lời sao với ba mẹ.')" class="px-3 py-1 rounded-full text-xs bg-parchment-50 hover:bg-parchment-200 border border-brass-500/35 text-ink-800 shrink-0 transition-colors">
                             Áp lực chuyện nhà
                         </button>
-                        <button type="button" onclick="useConfidePrompt('Mình vừa trải qua một tình huống giao tiếp chưa trọn vẹn và cứ nghĩ mãi về nó.')" class="px-3 py-1 rounded-full text-xs bg-parchment-50 hover:bg-parchment-200 border border-brass-500/35 text-ink-800 shrink-0 transition-colors">
+                        <button onclick="useConfidePrompt('Mình vừa trải qua một tình huống giao tiếp chưa trọn vẹn và cứ nghĩ mãi về nó.')" class="px-3 py-1 rounded-full text-xs bg-parchment-50 hover:bg-parchment-200 border border-brass-500/35 text-ink-800 shrink-0 transition-colors">
                             Vướng mắc sau cuộc trò chuyện
                         </button>
                     </div>
@@ -630,11 +677,11 @@
             </div>
         </section>
 
-        <!-- MÀN HÌNH MÔ PHỎNG ĐỐI THOẠI -->
+        <!-- MÀN HÌNH MÔ PHỎNG ĐỐI THOẠI CỔ ĐIỂN -->
         <section id="simulation-view" class="hidden space-y-6 animate-page">
             <div class="bg-parchment-50 rounded-xl p-4 sm:p-5 border border-brass-500/40 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <button type="button" onclick="goBackToRoom()" class="px-3 py-2 rounded-lg bg-parchment-200 hover:bg-parchment-300 text-ink-900 text-xs font-semibold border border-brass-500/30 transition-colors shrink-0">
+                    <button onclick="goBackToRoom()" class="px-3 py-2 rounded-lg bg-parchment-200 hover:bg-parchment-300 text-ink-900 text-xs font-semibold border border-brass-500/30 transition-colors shrink-0">
                         ← Trở lại phòng
                     </button>
                     <div>
@@ -674,12 +721,16 @@
                     <div class="bg-parchment-50 rounded-xl p-5 sm:p-6 border border-brass-500/40 shadow-xs space-y-4">
                         <div class="flex items-center justify-between border-b border-brass-500/20 pb-2">
                             <span class="text-xs uppercase tracking-widest font-bold text-brass-600">Bối Cảnh Sự Việc</span>
-                            <span class="text-xs font-semibold text-ink-600">Tình huống đối thoại</span>
+                            <span id="sim-step-badge" class="text-xs font-semibold text-ink-600">Tình huống đối thoại</span>
                         </div>
-                        <p id="sim-context" class="text-sm text-ink-800 leading-relaxed"></p>
+                        <p id="sim-context" class="text-sm text-ink-800 leading-relaxed">
+                            Mô tả bối cảnh...
+                        </p>
                         <div class="bg-parchment-100/90 p-3.5 rounded-lg border-l-4 border-brass-500 space-y-1">
                             <div class="text-[11px] uppercase tracking-wider font-bold text-brass-700">Suy nghĩ thoáng qua trong lòng:</div>
-                            <p id="sim-inner-thought" class="text-xs sm:text-sm italic text-ink-600 leading-relaxed"></p>
+                            <p id="sim-inner-thought" class="text-xs sm:text-sm italic text-ink-600 leading-relaxed">
+                                "Nội tâm nhân vật..."
+                            </p>
                         </div>
                     </div>
 
@@ -719,10 +770,10 @@
                         <div id="choices-container" class="space-y-2.5"></div>
 
                         <div id="post-choice-actions" class="hidden pt-2 flex flex-wrap items-center justify-between gap-3">
-                            <button type="button" onclick="retryCurrentStep()" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-brass-500/40 bg-parchment-50 hover:bg-parchment-200 text-ink-800 transition-colors">
+                            <button onclick="retryCurrentStep()" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-brass-500/40 bg-parchment-50 hover:bg-parchment-200 text-ink-800 transition-colors">
                                 ↺ Thử cách nói khác
                             </button>
-                            <button type="button" onclick="advanceStep()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shadow-sm transition-all">
+                            <button id="next-step-btn" onclick="advanceStep()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shadow-sm transition-all">
                                 Tiếp tục cuộc trò chuyện →
                             </button>
                         </div>
@@ -731,7 +782,7 @@
             </div>
         </section>
 
-        <!-- TỔNG KẾT MẨU CHUYỆN -->
+        <!-- MÀN HÌNH TỔNG KẾT MẨU CHUYỆN -->
         <section id="summary-view" class="hidden max-w-2xl mx-auto animate-page">
             <div class="bg-parchment-50 rounded-2xl p-6 sm:p-9 vintage-frame text-center space-y-5">
                 <div class="w-14 h-14 mx-auto rounded-full bg-moss-700 text-brass-300 border-2 border-brass-300 flex items-center justify-center text-2xl shadow-md">
@@ -754,13 +805,15 @@
                     </div>
                 </div>
 
-                <p id="summary-message" class="text-sm sm:text-base text-ink-700 leading-relaxed max-w-lg mx-auto"></p>
+                <p id="summary-message" class="text-sm sm:text-base text-ink-700 leading-relaxed max-w-lg mx-auto">
+                    Nhận xét tổng kết...
+                </p>
 
                 <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
-                    <button type="button" onclick="restartScenario()" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border border-brass-500/50 bg-parchment-100 hover:bg-parchment-200 text-ink-900 transition-colors">
+                    <button onclick="restartScenario()" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border border-brass-500/50 bg-parchment-100 hover:bg-parchment-200 text-ink-900 transition-colors">
                         ↺ Trải nghiệm lại mẩu chuyện này
                     </button>
-                    <button type="button" onclick="goBackToRoom()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shadow-sm transition-colors">
+                    <button onclick="goBackToRoom()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shadow-sm transition-colors">
                         Chọn mẩu chuyện khác →
                     </button>
                 </div>
@@ -768,109 +821,7 @@
         </section>
     </main>
 
-    <!-- ========================================================= -->
-    <!-- KHU VỰC 2: CHẾ ĐỘ BIÊN TẬP (LINK CÓ ?mode=edit) -->
-    <!-- ========================================================= -->
-    <main id="editor-workspace" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-6 animate-page">
-        <div class="bg-parchment-50 rounded-2xl p-5 sm:p-6 vintage-frame flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-                <div class="text-xs uppercase tracking-[0.18em] text-brass-600 font-bold">Bàn Làm Việc Của Tác Giả</div>
-                <h2 class="font-display text-xl sm:text-2xl font-bold text-ink-900 mt-0.5">Biên Tập Nội Dung Các Cánh Cửa</h2>
-                <p class="text-xs sm:text-sm text-ink-600 mt-1">
-                    Sửa lời thoại, thêm mẩu chuyện mới hoặc bấm Xuất file Web (.html) để tải bản cập nhật mang lên GitHub.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" onclick="createNewScenario()" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shadow-xs transition-colors">
-                    + Thêm mẩu chuyện mới
-                </button>
-                <button type="button" onclick="exportStandaloneHTML()" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-brass-600 hover:bg-brass-700 text-parchment-50 shadow-xs transition-colors">
-                    ⬇ Xuất file Web (.html)
-                </button>
-                <button type="button" onclick="resetToDefaultData()" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold border border-burgundy-700/40 text-burgundy-700 hover:bg-burgundy-50 transition-colors">
-                    Khôi phục mặc định
-                </button>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-4 bg-parchment-50 rounded-xl p-4 border border-brass-500/40 space-y-3">
-                <div class="text-xs uppercase tracking-wider font-bold text-brass-600 px-1">Danh sách mẩu chuyện hiện có</div>
-                <div id="editor-scenario-list" class="space-y-2 max-h-[560px] overflow-y-auto pr-1"></div>
-            </div>
-
-            <div class="lg:col-span-8 bg-parchment-50 rounded-xl p-5 sm:p-6 border border-brass-500/40 space-y-5">
-                <div class="flex items-center justify-between border-b border-brass-500/30 pb-3">
-                    <h3 class="font-display text-lg font-bold text-ink-900">Chi tiết mẩu chuyện đang chọn</h3>
-                    <button type="button" onclick="deleteCurrentEditingScenario()" class="text-xs font-semibold text-burgundy-700 hover:underline">
-                        Xóa mẩu chuyện này
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-ink-800 mb-1">Thuộc Cánh Cửa nào?</label>
-                        <select id="edit-compartment" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm text-ink-900">
-                            <option value="school">Cánh Cửa I: Chuyện Lớp & Bạn Bè</option>
-                            <option value="family">Cánh Cửa II: Chuyện Nhà</option>
-                            <option value="community">Cánh Cửa III: Chuyện Phố Phường</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-ink-800 mb-1">Nhãn gợi ý nhỏ</label>
-                        <input id="edit-tag" type="text" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm text-ink-900">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-ink-800 mb-1">Tên mẩu chuyện</label>
-                    <input id="edit-title" type="text" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm font-semibold text-ink-900">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-ink-800 mb-1">Bối cảnh sự việc</label>
-                    <textarea id="edit-context" rows="3" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm text-ink-900"></textarea>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-ink-800 mb-1">Suy nghĩ thoáng qua trong lòng</label>
-                    <textarea id="edit-inner" rows="2" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm italic text-ink-900"></textarea>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-ink-800 mb-1">Tên người đối thoại</label>
-                        <input id="edit-npc-name" type="text" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm text-ink-900">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-ink-800 mb-1">Vai trò</label>
-                        <input id="edit-npc-role" type="text" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm text-ink-900">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-ink-800 mb-1">Biểu tượng (Emoji)</label>
-                        <input id="edit-npc-avatar" type="text" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm text-ink-900">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-ink-800 mb-1">Câu mở đầu của người đối thoại</label>
-                    <textarea id="edit-npc-line" rows="2" class="w-full px-3 py-2 rounded-lg bg-parchment-100 border border-brass-500/40 text-sm text-ink-900"></textarea>
-                </div>
-
-                <div class="space-y-4 pt-2 border-t border-brass-500/30">
-                    <div class="text-xs uppercase tracking-wider font-bold text-brass-600">Các phương án mở lời (3 lựa chọn)</div>
-                    <div id="edit-choices-list" class="space-y-4"></div>
-                </div>
-
-                <div class="pt-3 flex items-center justify-end gap-3 border-t border-brass-500/30">
-                    <button type="button" onclick="saveEditedScenario()" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 border border-brass-300/60 shadow-sm transition-colors">
-                        ✦ Lưu thay đổi mẩu chuyện
-                    </button>
-                </div>
-            </div>
-        </div>
-    </main>
-
+    <!-- FOOTER NHẸ NHÀNG -->
     <footer class="border-t border-brass-500/25 bg-parchment-100/80 py-5 mt-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-600">
             <span class="font-display font-semibold text-ink-800">Ngỏ Lời — Những Mảnh Ghép Giao Tiếp & Trưởng Thành</span>
@@ -1169,15 +1120,6 @@
             }
         ];
 
-        const PRAISE_QUOTES = [
-            { tag: 'Lời khen dịu dàng', text: 'Hôm nay bạn đã giỏi rồi, chỉ riêng việc bạn chịu lắng nghe lòng mình đã rất đáng quý.' },
-            { tag: 'Tiếp thêm can đảm', text: 'Bạn đã rất dũng cảm khi dám lên tiếng — ý kiến của bạn xứng đáng được cất lên.' },
-            { tag: 'Nhịp thở chậm lại', text: 'Nghỉ một chút cũng không sao đâu, bạn không cần phải gồng mình hoàn hảo mọi lúc.' },
-            { tag: 'Ghi nhận từng bước nhỏ', text: 'Chậm một nhịp hay nói chưa thật trơn tru cũng chẳng sao, mỗi lần mở lời đều giúp bạn vững vàng hơn.' },
-            { tag: 'Sự tử tế của bạn', text: 'Cách bạn quan tâm đến cảm xúc của người khác là một nét đẹp rất riêng mà không phải ai cũng giữ được.' },
-            { tag: 'Tin vào chính mình', text: 'Bạn mang trong mình đủ sự dịu dàng và bản lĩnh để gỡ từng nút thắt nhỏ theo cách của riêng bạn.' }
-        ];
-
         let scenarios = [];
         let completedIds = [];
         let choiceHistoryCount = 0;
@@ -1192,8 +1134,21 @@
         let confidence = 50;
         let rapport = 50;
         let hasAnsweredCurrent = false;
-        let isEditorMode = false;
-        let editingScenarioId = null;
+
+        const PRAISE_QUOTES = [
+            { tag: 'Lời khen dịu dàng', text: 'Hôm nay bạn đã giỏi rồi, chỉ riêng việc bạn chịu lắng nghe lòng mình đã rất đáng quý.' },
+            { tag: 'Tiếp thêm can đảm', text: 'Bạn đã rất dũng cảm khi dám lên tiếng — ý kiến của bạn xứng đáng được cất lên.' },
+            { tag: 'Nhịp thở chậm lại', text: 'Nghỉ một chút cũng không sao đâu, bạn không cần phải gồng mình hoàn hảo mọi lúc.' },
+            { tag: 'Ghi nhận từng bước nhỏ', text: 'Chậm một nhịp hay nói chưa thật trơn tru cũng chẳng sao, mỗi lần mở lời đều giúp bạn vững vàng hơn.' },
+            { tag: 'Sự tử tế của bạn', text: 'Cách bạn quan tâm đến cảm xúc của người khác là một nét đẹp rất riêng mà không phải ai cũng giữ được.' },
+            { tag: 'Tin vào chính mình', text: 'Bạn mang trong mình đủ sự dịu dàng và bản lĩnh để gỡ từng nút thắt nhỏ theo cách của riêng bạn.' }
+        ];
+
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let fbUser = null;
+        let fbAppId = 'ngo-loi-vintage';
 
         function escapeHtml(str) {
             return String(str || '')
@@ -1201,17 +1156,6 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
-        }
-
-        function showToast(msg) {
-            const box = document.getElementById('toast-box');
-            const text = document.getElementById('toast-text');
-            text.textContent = msg;
-            box.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                box.classList.add('hidden');
-            }, 3200);
         }
 
         function loadData() {
@@ -1251,6 +1195,7 @@
                 localStorage.setItem('ngoloi_confide_v1', JSON.stringify(confideMessages));
             } catch (e) {}
             refreshUserUI();
+            syncUserProfileToCloud();
         }
 
         function refreshUserUI() {
@@ -1271,6 +1216,26 @@
             if (mCh) mCh.textContent = choiceHistoryCount;
             const mCf = document.getElementById('modal-stat-confide');
             if (mCf) mCf.textContent = confideMessages.length;
+
+            const badge = document.getElementById('cloud-status-badge');
+            const authLabel = document.getElementById('auth-account-label');
+            const authSub = document.getElementById('auth-account-sub');
+            const signOutBtn = document.getElementById('google-signout-btn');
+
+            if (fbUser && !fbUser.isAnonymous) {
+                if (badge) {
+                    badge.textContent = 'Google';
+                    badge.classList.remove('hidden');
+                }
+                if (authLabel) authLabel.textContent = `Đã đăng nhập: ${fbUser.displayName || fbUser.email || userNickname}`;
+                if (authSub) authSub.textContent = 'Biệt danh, tiến độ & tâm sự của bạn đang được lưu đồng bộ trên tài khoản.';
+                if (signOutBtn) signOutBtn.classList.remove('hidden');
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (authLabel) authLabel.textContent = 'Chế độ người dùng cá nhân';
+                if (authSub) authSub.textContent = 'Bạn có thể đặt biệt danh ngay hoặc đăng nhập Google để lưu giữ dữ liệu cho lần sau.';
+                if (signOutBtn) signOutBtn.classList.add('hidden');
+            }
         }
 
         function openProfileModal() {
@@ -1288,6 +1253,128 @@
             saveData();
             closeProfileModal();
             showToast(`Đã lưu biệt danh "${userNickname}"!`);
+        }
+
+        async function initFirebaseOptional() {
+            if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+            try {
+                const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+                const { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+                const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+                fbAppId = typeof __app_id !== 'undefined' ? __app_id : 'ngo-loi-vintage';
+                const firebaseConfig = JSON.parse(__firebase_config);
+                fbApp = initializeApp(firebaseConfig);
+                fbAuth = getAuth(fbApp);
+                fbDb = getFirestore(fbApp);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(fbAuth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(fbAuth);
+                }
+
+                onAuthStateChanged(fbAuth, async (user) => {
+                    fbUser = user;
+                    refreshUserUI();
+                    if (user && !user.isAnonymous) {
+                        await loadUserProfileFromCloud(user.uid, { getDoc, doc });
+                    }
+                });
+            } catch (err) {}
+        }
+
+        async function loadUserProfileFromCloud(uid, helpers) {
+            if (!fbDb || !uid) return;
+            try {
+                const ref = helpers.doc(fbDb, 'artifacts', fbAppId, 'users', uid, 'profile', 'main');
+                const snap = await helpers.getDoc(ref);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.nickname) userNickname = data.nickname;
+                    if (Array.isArray(data.completedIds)) completedIds = data.completedIds;
+                    if (typeof data.choiceHistoryCount === 'number') choiceHistoryCount = data.choiceHistoryCount;
+                    if (typeof data.praiseSpinCount === 'number') praiseSpinCount = data.praiseSpinCount;
+                    if (Array.isArray(data.confideMessages)) confideMessages = data.confideMessages;
+                    saveDataLocalOnly();
+                    updateDoorCounts();
+                    renderConfideMessages();
+                    refreshUserUI();
+                } else {
+                    await syncUserProfileToCloud();
+                }
+            } catch (e) {}
+        }
+
+        function saveDataLocalOnly() {
+            try {
+                localStorage.setItem('ngoloi_scenarios_v1', JSON.stringify(scenarios));
+                localStorage.setItem('ngoloi_completed_v1', JSON.stringify(completedIds));
+                localStorage.setItem('ngoloi_nickname_v1', userNickname);
+                localStorage.setItem('ngoloi_choices_count_v1', String(choiceHistoryCount));
+                localStorage.setItem('ngoloi_spins_count_v1', String(praiseSpinCount));
+                localStorage.setItem('ngoloi_confide_v1', JSON.stringify(confideMessages));
+            } catch (e) {}
+        }
+
+        async function syncUserProfileToCloud() {
+            if (!fbDb || !fbUser || fbUser.isAnonymous) return;
+            try {
+                const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+                const ref = doc(fbDb, 'artifacts', fbAppId, 'users', fbUser.uid, 'profile', 'main');
+                await setDoc(ref, {
+                    nickname: userNickname,
+                    completedIds: completedIds,
+                    choiceHistoryCount: choiceHistoryCount,
+                    praiseSpinCount: praiseSpinCount,
+                    confideMessages: confideMessages.slice(-40),
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {}
+        }
+
+        async function signInWithGoogleAccount() {
+            if (!fbAuth) {
+                showToast('Đang dùng chế độ lưu biệt danh cá nhân trực tiếp trên máy.');
+                return;
+            }
+            try {
+                const { GoogleAuthProvider, signInWithPopup, linkWithPopup } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+                const provider = new GoogleAuthProvider();
+                const cred = (fbUser && fbUser.isAnonymous)
+                    ? await linkWithPopup(fbUser, provider)
+                    : await signInWithPopup(fbAuth, provider);
+                fbUser = cred.user;
+                if (fbUser.displayName && userNickname === 'Người bạn nhỏ') {
+                    userNickname = fbUser.displayName;
+                }
+                refreshUserUI();
+                await syncUserProfileToCloud();
+                showToast(`Xin chào ${userNickname}! Đã kết nối tài khoản Google.`);
+            } catch (e) {
+                showToast('Chưa hoàn tất đăng nhập Google; biệt danh của bạn vẫn được lưu.');
+            }
+        }
+
+        async function signOutGoogleAccount() {
+            if (!fbAuth) return;
+            try {
+                const { signOut, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+                await signOut(fbAuth);
+                await signInAnonymously(fbAuth);
+                showToast('Đã đăng xuất khỏi tài khoản Google.');
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            text.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
         }
 
         function spinPraiseWheel() {
@@ -1331,7 +1418,9 @@
 
         function openDoor(compKey) {
             const doorEl = document.getElementById(`door-card-${compKey}`);
-            if (doorEl) doorEl.classList.add('door-opening');
+            if (doorEl) {
+                doorEl.classList.add('door-opening');
+            }
             setTimeout(() => {
                 if (doorEl) doorEl.classList.remove('door-opening');
                 document.getElementById('doors-hallway-view').classList.add('hidden');
@@ -1515,13 +1604,12 @@
                 grid.innerHTML = `
                     <div class="col-span-full bg-parchment-50 rounded-xl p-8 border border-dashed border-brass-500/40 text-center space-y-2">
                         <p class="text-sm text-ink-600">Không gian này chưa có mẩu chuyện nào.</p>
-                        <button type="button" onclick="switchMode('edit')" class="text-xs font-bold text-moss-700 underline">+ Thêm mẩu chuyện mới ngay</button>
                     </div>
                 `;
                 return;
             }
 
-            grid.innerHTML = list.map(item => {
+            grid.innerHTML = list.map((item) => {
                 const isDone = completedIds.includes(item.id);
                 return `
                     <div onclick="startScenario('${item.id}')" class="bg-parchment-50 rounded-xl p-5 sm:p-6 vintage-card cursor-pointer flex flex-col justify-between gap-4">
@@ -1622,7 +1710,7 @@
 
             const container = document.getElementById('choices-container');
             container.innerHTML = currentScenario.choices.map((ch, idx) => `
-                <button type="button" onclick="selectChoice(${idx})" class="w-full text-left p-3.5 rounded-xl bg-parchment-50 hover:bg-parchment-200/80 border border-brass-500/40 hover:border-brass-600 transition-all flex items-start gap-3 group">
+                <button onclick="selectChoice(${idx})" class="w-full text-left p-3.5 rounded-xl bg-parchment-50 hover:bg-parchment-200/80 border border-brass-500/40 hover:border-brass-600 transition-all flex items-start gap-3 group">
                     <span class="w-6 h-6 rounded-full bg-parchment-200 group-hover:bg-moss-700 group-hover:text-parchment-50 text-ink-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors">
                         ${String.fromCharCode(65 + idx)}
                     </span>
@@ -1726,306 +1814,63 @@
             if (currentScenario) startScenario(currentScenario.id);
         }
 
-        function getDualLinkUrl(kind) {
-            const base = `${window.location.origin}${window.location.pathname}`;
-            return kind === 'edit' ? `${base}?mode=edit` : base;
+        function getPublicPageUrl() {
+            return `${window.location.origin}${window.location.pathname}`;
         }
 
-        function updateUrlModeParam(mode) {
-            try {
-                const url = new URL(window.location.href);
-                if (mode === 'edit') {
-                    url.searchParams.set('mode', 'edit');
-                } else {
-                    url.searchParams.delete('mode');
-                }
-                window.history.replaceState({}, '', url.toString());
-            } catch (e) {}
-            const badge = document.getElementById('current-route-badge');
-            if (badge) {
-                badge.textContent = mode === 'edit' ? 'Đang mở: Bản chỉnh sửa riêng' : 'Đang xem: Bản chính';
-            }
-        }
-
-        function copyDualLink(kind) {
-            const targetUrl = getDualLinkUrl(kind);
+        function copyShareLink() {
+            const targetUrl = getPublicPageUrl();
             const helperInput = document.createElement('input');
             helperInput.value = targetUrl;
             document.body.appendChild(helperInput);
             helperInput.select();
             document.execCommand('copy');
             document.body.removeChild(helperInput);
-            showToast(kind === 'edit' ? `Đã copy link Bản chỉnh sửa: ${targetUrl}` : `Đã copy link Bản chính: ${targetUrl}`);
+            showToast(`Đã sao chép đường link: ${targetUrl}`);
         }
 
-        function toggleAppMode() {
-            switchMode(isEditorMode ? 'play' : 'edit');
-        }
-
-        function switchMode(mode) {
-            isEditorMode = (mode === 'edit');
-            updateUrlModeParam(isEditorMode ? 'edit' : 'play');
-            const playWs = document.getElementById('play-workspace');
-            const editWs = document.getElementById('editor-workspace');
-            const modeLabel = document.getElementById('mode-label');
-            const modeIcon = document.getElementById('mode-icon');
-
-            if (isEditorMode) {
-                playWs.classList.add('hidden');
-                editWs.classList.remove('hidden');
-                modeLabel.textContent = 'Mở Bản chính';
-                modeIcon.textContent = '🚪';
-                if (!editingScenarioId && scenarios.length > 0) {
-                    editingScenarioId = scenarios[0].id;
-                }
-                renderEditorList();
-                loadScenarioIntoForm(editingScenarioId);
-            } else {
-                editWs.classList.add('hidden');
-                playWs.classList.remove('hidden');
-                modeLabel.textContent = 'Mở Bản chỉnh sửa';
-                modeIcon.textContent = '🗝️';
-                goHome();
+        function setupShareQrWidget() {
+            const shareUrl = getPublicPageUrl();
+            const previewEl = document.getElementById('share-link-preview');
+            const imgEl = document.getElementById('qr-code-image');
+            if (previewEl) previewEl.textContent = shareUrl;
+            if (imgEl) {
+                imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=148x148&margin=8&bgcolor=FAF7F2&color=241811&data=${encodeURIComponent(shareUrl)}`;
             }
         }
 
-        function renderEditorList() {
-            const listEl = document.getElementById('editor-scenario-list');
-            listEl.innerHTML = scenarios.map(s => {
-                const isSelected = s.id === editingScenarioId;
-                const meta = COMPARTMENTS[s.compartment];
-                return `
-                    <button type="button" onclick="selectScenarioToEdit('${s.id}')" class="w-full text-left p-3 rounded-lg border transition-all ${isSelected ? 'bg-moss-700 text-parchment-50 border-brass-300 shadow-xs' : 'bg-parchment-100 hover:bg-parchment-200 text-ink-900 border-brass-500/30'}">
-                        <div class="text-[10px] uppercase tracking-wider font-bold ${isSelected ? 'text-brass-300' : 'text-brass-600'}">
-                            ${meta.doorLabel}: ${meta.title}
-                        </div>
-                        <div class="font-display font-bold text-sm mt-0.5 line-clamp-1">${s.title}</div>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectScenarioToEdit(id) {
-            editingScenarioId = id;
-            renderEditorList();
-            loadScenarioIntoForm(id);
-        }
-
-        function loadScenarioIntoForm(id) {
-            const s = scenarios.find(item => item.id === id);
-            if (!s) return;
-
-            document.getElementById('edit-compartment').value = s.compartment;
-            document.getElementById('edit-tag').value = s.tag || '';
-            document.getElementById('edit-title').value = s.title;
-            document.getElementById('edit-context').value = s.context;
-            document.getElementById('edit-inner').value = s.innerThought;
-            document.getElementById('edit-npc-name').value = s.npcName;
-            document.getElementById('edit-npc-role').value = s.npcRole;
-            document.getElementById('edit-npc-avatar').value = s.npcAvatar || '💬';
-            document.getElementById('edit-npc-line').value = s.npcLine;
-
-            const choicesContainer = document.getElementById('edit-choices-list');
-            choicesContainer.innerHTML = s.choices.map((ch, i) => `
-                <div class="p-4 rounded-xl bg-parchment-100 border border-brass-500/35 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-moss-800">Phương án ${String.fromCharCode(65 + i)}</span>
-                        <select id="edit-ch-quality-${i}" class="text-xs px-2.5 py-1 rounded bg-parchment-50 border border-brass-500/40 text-ink-900">
-                            <option value="best" ${ch.quality === 'best' ? 'selected' : ''}>Cách hay nhất (+Tự tin, +Thiện cảm)</option>
-                            <option value="blunt" ${ch.quality === 'blunt' ? 'selected' : ''}>Hơi thẳng thừng (+Tự tin, -Thiện cảm)</option>
-                            <option value="shy" ${ch.quality === 'shy' ? 'selected' : ''}>Còn e ngại (-Tự tin)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-ink-600 mb-0.5">Tóm tắt hành động trên nút bấm</label>
-                        <input id="edit-ch-label-${i}" type="text" value="${escapeHtml(ch.label)}" class="w-full px-3 py-1.5 rounded bg-parchment-50 border border-brass-500/30 text-xs text-ink-900">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-ink-600 mb-0.5">Lời bạn nói ra</label>
-                            <textarea id="edit-ch-player-${i}" rows="2" class="w-full px-3 py-1.5 rounded bg-parchment-50 border border-brass-500/30 text-xs text-ink-900">${escapeHtml(ch.playerReply)}</textarea>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-ink-600 mb-0.5">Phản hồi của đối phương</label>
-                            <textarea id="edit-ch-npc-${i}" rows="2" class="w-full px-3 py-1.5 rounded bg-parchment-50 border border-brass-500/30 text-xs text-ink-900">${escapeHtml(ch.npcReply)}</textarea>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-ink-600 mb-0.5">Phân tích tâm lý</label>
-                            <textarea id="edit-ch-analysis-${i}" rows="2" class="w-full px-3 py-1.5 rounded bg-parchment-50 border border-brass-500/30 text-xs text-ink-900">${escapeHtml(ch.analysis)}</textarea>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-ink-600 mb-0.5">Gợi ý mở lời khéo léo</label>
-                            <textarea id="edit-ch-tip-${i}" rows="2" class="w-full px-3 py-1.5 rounded bg-parchment-50 border border-brass-500/30 text-xs text-ink-900">${escapeHtml(ch.tip)}</textarea>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function saveEditedScenario() {
-            const idx = scenarios.findIndex(item => item.id === editingScenarioId);
-            if (idx === -1) return;
-
-            const updatedChoices = [0, 1, 2].map(i => {
-                const quality = document.getElementById(`edit-ch-quality-${i}`).value;
-                return {
-                    label: document.getElementById(`edit-ch-label-${i}`).value.trim() || 'Lựa chọn',
-                    playerReply: document.getElementById(`edit-ch-player-${i}`).value.trim(),
-                    npcReply: document.getElementById(`edit-ch-npc-${i}`).value.trim(),
-                    quality: quality,
-                    confDelta: quality === 'best' ? 25 : (quality === 'blunt' ? 10 : -15),
-                    rapDelta: quality === 'best' ? 20 : (quality === 'blunt' ? -20 : 0),
-                    analysis: document.getElementById(`edit-ch-analysis-${i}`).value.trim(),
-                    tip: document.getElementById(`edit-ch-tip-${i}`).value.trim()
-                };
-            });
-
-            scenarios[idx] = {
-                ...scenarios[idx],
-                compartment: document.getElementById('edit-compartment').value,
-                tag: document.getElementById('edit-tag').value.trim(),
-                title: document.getElementById('edit-title').value.trim() || 'Mẩu chuyện chưa đặt tên',
-                context: document.getElementById('edit-context').value.trim(),
-                innerThought: document.getElementById('edit-inner').value.trim(),
-                npcName: document.getElementById('edit-npc-name').value.trim() || 'Người bạn',
-                npcRole: document.getElementById('edit-npc-role').value.trim(),
-                npcAvatar: document.getElementById('edit-npc-avatar').value.trim() || '💬',
-                npcLine: document.getElementById('edit-npc-line').value.trim(),
-                choices: updatedChoices
-            };
-
-            saveData();
-            updateDoorCounts();
-            renderEditorList();
-            showToast('Đã lưu nội dung mẩu chuyện thành công!');
-        }
-
-        function createNewScenario() {
-            const newId = 'sc-' + Date.now();
-            const newItem = {
-                id: newId,
-                compartment: 'school',
-                tag: 'Mẩu chuyện mới',
-                title: 'Tình huống giao tiếp mới',
-                context: 'Mô tả ngắn gọn hoàn cảnh đang diễn ra...',
-                innerThought: '"Suy nghĩ thoáng qua trong lòng bạn lúc đó..."',
-                npcName: 'Bạn cùng lớp',
-                npcRole: 'Người đối thoại',
-                npcAvatar: '🌿',
-                npcLine: 'Câu mở đầu cuộc trò chuyện...',
-                choices: [
-                    {
-                        label: 'Cách mở lời tinh tế, chân thành',
-                        playerReply: 'Lời đáp khéo léo của bạn...',
-                        npcReply: 'Phản hồi tích cực từ đối phương...',
-                        quality: 'best',
-                        confDelta: 25,
-                        rapDelta: 20,
-                        analysis: 'Cách diễn đạt này giúp giữ sự tôn trọng và truyền tải trọn vẹn suy nghĩ của bạn.',
-                        tip: 'Luôn bắt đầu bằng sự lắng nghe và thái độ thiện chí.'
-                    },
-                    {
-                        label: 'Cách nói hơi vội vàng, thẳng thừng',
-                        playerReply: 'Lời đáp hơi căng thẳng...',
-                        npcReply: 'Đối phương hơi chững lại...',
-                        quality: 'blunt',
-                        confDelta: 10,
-                        rapDelta: -15,
-                        analysis: 'Bạn dám nói thẳng nhưng dễ làm người nghe cảm thấy bị áp đặt.',
-                        tip: 'Thử làm mềm câu mở đầu để cuộc trò chuyện nhẹ nhàng hơn.'
-                    },
-                    {
-                        label: 'Im lặng cho qua vì ngại ngùng',
-                        playerReply: '(Giữ im lặng)',
-                        npcReply: '(Cuộc trò chuyện trôi qua)',
-                        quality: 'shy',
-                        confDelta: -15,
-                        rapDelta: 0,
-                        analysis: 'Im lặng giúp an toàn nhất thời nhưng chưa giải quyết được băn khoăn trong lòng.',
-                        tip: 'Hãy thử bắt đầu từ một câu hỏi nhỏ để mở lời dễ hơn.'
-                    }
-                ]
-            };
-
-            scenarios.unshift(newItem);
-            editingScenarioId = newId;
-            saveData();
-            updateDoorCounts();
-            renderEditorList();
-            loadScenarioIntoForm(newId);
-            showToast('Đã tạo mẩu chuyện mới, hãy điền nội dung bên phải!');
-        }
-
-        function deleteCurrentEditingScenario() {
-            if (scenarios.length <= 1) {
-                showToast('Cần giữ lại ít nhất 1 mẩu chuyện trong ấn phẩm.');
-                return;
-            }
-            scenarios = scenarios.filter(s => s.id !== editingScenarioId);
-            editingScenarioId = scenarios[0].id;
-            saveData();
-            updateDoorCounts();
-            renderEditorList();
-            loadScenarioIntoForm(editingScenarioId);
-            showToast('Đã xóa mẩu chuyện.');
-        }
-
-        function resetToDefaultData() {
-            scenarios = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
-            completedIds = [];
-            editingScenarioId = scenarios[0].id;
-            saveData();
-            updateDoorCounts();
-            renderEditorList();
-            loadScenarioIntoForm(editingScenarioId);
-            showToast('Đã khôi phục toàn bộ nội dung gốc.');
-        }
-
-        function exportStandaloneHTML() {
-            const docClone = document.documentElement.cloneNode(true);
-            docClone.querySelector('#editor-workspace').classList.add('hidden');
-            docClone.querySelector('#play-workspace').classList.remove('hidden');
-            docClone.querySelector('#home-view').classList.remove('hidden');
-            docClone.querySelector('#doors-hallway-view').classList.remove('hidden');
-            docClone.querySelector('#room-interior-view').classList.add('hidden');
-            docClone.querySelector('#simulation-view').classList.add('hidden');
-            docClone.querySelector('#summary-view').classList.add('hidden');
-            docClone.querySelector('#profile-modal').classList.add('hidden');
-            docClone.querySelector('#mode-label').textContent = 'Mở Bản chỉnh sửa';
-            docClone.querySelector('#mode-icon').textContent = '🗝️';
-
-            let htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
-            const serializedData = JSON.stringify(scenarios, null, 4);
-            htmlString = htmlString.replace(
-                /const DEFAULT_SCENARIOS = \[[\s\S]*?\];/,
-                `const DEFAULT_SCENARIOS = ${serializedData};`
-            );
-
-            const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'index.html';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Đã xuất file index.html kèm toàn bộ nội dung bạn đã sửa!');
+        function renderFallbackQrSvg() {
+            const imgEl = document.getElementById('qr-code-image');
+            const boxEl = document.getElementById('qr-fallback-svg');
+            if (!boxEl) return;
+            if (imgEl) imgEl.classList.add('hidden');
+            boxEl.classList.remove('hidden');
+            boxEl.classList.add('flex');
+            boxEl.innerHTML = `
+                <svg viewBox="0 0 84 84" class="w-full h-full text-ink-900" aria-label="Biểu tượng mã chia sẻ">
+                    <rect x="4" y="4" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="11" y="11" width="10" height="10" rx="1" fill="currentColor"/>
+                    <rect x="56" y="4" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="63" y="11" width="10" height="10" rx="1" fill="currentColor"/>
+                    <rect x="4" y="56" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="11" y="63" width="10" height="10" rx="1" fill="currentColor"/>
+                    <rect x="36" y="10" width="8" height="8" fill="currentColor"/>
+                    <rect x="36" y="24" width="8" height="8" fill="currentColor"/>
+                    <rect x="36" y="38" width="12" height="8" fill="currentColor"/>
+                    <rect x="56" y="38" width="8" height="8" fill="currentColor"/>
+                    <rect x="70" y="38" width="10" height="8" fill="currentColor"/>
+                    <rect x="36" y="54" width="8" height="10" fill="currentColor"/>
+                    <rect x="52" y="56" width="10" height="8" fill="currentColor"/>
+                    <rect x="68" y="62" width="12" height="16" fill="currentColor"/>
+                </svg>
+            `;
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
             updateDoorCounts();
-            try {
-                const params = new URLSearchParams(window.location.search);
-                if (params.get('mode') === 'edit') {
-                    switchMode('edit');
-                } else {
-                    updateUrlModeParam('play');
-                }
-            } catch (e) {}
+            setupShareQrWidget();
+            initFirebaseOptional();
         });
     </script>
 </body>
