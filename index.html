@@ -109,6 +109,36 @@
             animation: pageTurn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
+        @keyframes mascotFloatBob {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-7px) rotate(2deg); }
+        }
+        .mascot-stage-corner {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 40;
+            animation: mascotFloatBob 3.4s ease-in-out infinite;
+        }
+        .mascot-stage-bubble {
+            opacity: 0;
+            transform: translateY(6px) scale(0.96);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+        .mascot-stage-corner:hover .mascot-stage-bubble,
+        .mascot-stage-corner.bubble-visible .mascot-stage-bubble {
+            opacity: 1;
+            transform: translateY(0px) scale(1);
+            pointer-events: auto;
+        }
+        @media (max-width: 639px) {
+            .mascot-stage-corner {
+                bottom: 12px;
+                left: 12px;
+            }
+        }
+
         .door-arch-frame {
             background: linear-gradient(180deg, #3D271C 0%, #2B1A12 100%);
             border: 3px solid #9A6F08;
@@ -683,7 +713,7 @@
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="font-display font-bold text-base text-ink-900">Người Lắng Nghe Trên Gác Nhỏ</span>
-                                    <span id="ai-engine-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-moss-50 text-moss-800 border border-moss-700/20">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-moss-50 text-moss-800 border border-moss-700/20">
                                         Trợ lý đồng cảm sẵn sàng
                                     </span>
                                 </div>
@@ -691,27 +721,8 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-                            <button type="button" onclick="toggleApiKeyBox()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-brass-500/40 bg-parchment-50 hover:bg-parchment-200 text-moss-800 transition-colors">
-                                🔑 Gắn API AI
-                            </button>
                             <button type="button" onclick="clearConfideHistory()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-brass-500/40 bg-parchment-50 hover:bg-parchment-200 text-ink-800 transition-colors">
                                 Làm mới trang tâm sự
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="confide-api-key-box" class="hidden px-5 py-3 bg-parchment-200/70 border-b border-brass-500/25 space-y-2">
-                        <div class="text-[11px] text-ink-800 leading-relaxed">
-                            Mặc định trợ lý đã phản hồi được ngay theo từng tâm sự của bạn. Nếu muốn kết nối trực tiếp mô hình <strong>Google Gemini</strong> khi chạy trên GitHub Pages, bạn có thể dán mã API Key tại đây (chỉ lưu trên trình duyệt của bạn):
-                        </div>
-                        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                            <input id="gemini-api-key-input" type="password" placeholder="Dán Gemini API Key (AIza...) nếu có..."
-                                   class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-parchment-50 border border-brass-500/45 text-xs text-ink-900 focus:outline-none focus:border-brass-600">
-                            <button type="button" onclick="saveGeminiApiKey()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-moss-700 hover:bg-moss-800 text-parchment-50 shrink-0">
-                                Lưu khóa
-                            </button>
-                            <button type="button" onclick="clearGeminiApiKey()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-brass-500/40 bg-parchment-50 text-burgundy-700 shrink-0">
-                                Gỡ khóa
                             </button>
                         </div>
                     </div>
@@ -894,6 +905,23 @@
             <span>Mỗi cánh cửa mở ra là một lần ta học cách lắng nghe và cất tiếng.</span>
         </div>
     </footer>
+
+    <!-- LINH VẬT ĐỒNG HÀNH CHUYỂN ĐỘNG Ở GÓC MÀN HÌNH -->
+    <div id="floating-mascot-corner" class="mascot-stage-corner flex items-end gap-2.5 select-none">
+        <button type="button" onclick="cycleFloatingMascotCheer()" title="Bấm vào linh vật để nhận lời nhắn & đổi nhịp chuyển động"
+                class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-parchment-50/95 hover:bg-parchment-100 border-2 border-brass-500 shadow-lg flex items-center justify-center transition-transform active:scale-95 shrink-0">
+            <span id="floating-mascot-svg" class="flex items-center justify-center"></span>
+        </button>
+        <div id="floating-mascot-bubble" class="mascot-stage-bubble max-w-[230px] sm:max-w-[260px] bg-parchment-50/95 border border-brass-500/60 rounded-2xl rounded-bl-xs px-3.5 py-2.5 shadow-xl text-left space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+                <span id="floating-mascot-name" class="text-[11px] font-bold text-moss-800">Chim Bông Tuyết</span>
+                <span class="text-[10px] text-brass-700 font-semibold">✦ Đồng hành</span>
+            </div>
+            <p id="floating-mascot-line" class="text-xs text-ink-800 leading-snug">
+                Đang đi cùng bạn nè! Cần trò chuyện hay đổi bạn nhỏ thì bấm vào mình nhé.
+            </p>
+        </div>
+    </div>
 
     <script>
         const COMPARTMENTS = {
@@ -1472,31 +1500,212 @@
         function renderMascotSvg(mascotId, sizePx) {
             const m = MASCOT_COMPANIONS.find(item => item.id === mascotId) || MASCOT_COMPANIONS[0];
             const s = sizePx || 24;
-            let earsAndHat = '';
-            if (m.detail === 'fox' || m.detail === 'cat' || m.detail === 'panda') {
-                earsAndHat = `<polygon points="11,17 15,6 22,14" fill="${m.accent}" stroke="#3B2820" stroke-width="2" stroke-linejoin="round"/><polygon points="37,17 33,6 26,14" fill="${m.accent}" stroke="#3B2820" stroke-width="2" stroke-linejoin="round"/>`;
-            } else if (m.detail === 'bunny') {
-                earsAndHat = `<ellipse cx="18" cy="10" rx="3.5" ry="8" fill="#FFFDF9" stroke="#3B2820" stroke-width="2"/><ellipse cx="30" cy="10" rx="3.5" ry="8" fill="#FFFDF9" stroke="#3B2820" stroke-width="2"/>`;
-            } else if (m.detail === 'koala' || m.detail === 'bear' || m.detail === 'otter' || m.detail === 'deer' || m.detail === 'lamb') {
-                earsAndHat = `<circle cx="13" cy="15" r="4.5" fill="${m.accent}" stroke="#3B2820" stroke-width="2"/><circle cx="35" cy="15" r="4.5" fill="${m.accent}" stroke="#3B2820" stroke-width="2"/>`;
-            } else if (m.detail === 'axolotl') {
-                earsAndHat = `<path d="M11 16 L6 13 M10 21 L5 21 M37 16 L42 13 M38 21 L43 21" stroke="${m.accent}" stroke-width="3" stroke-linecap="round"/>`;
-            } else if (m.detail === 'chick') {
-                earsAndHat = `<path d="M22 11 Q24 5 27 11" fill="${m.accent}" stroke="#3B2820" stroke-width="2" stroke-linecap="round"/>`;
-            } else if (m.detail === 'pup' || m.detail === 'penguin') {
-                earsAndHat = `<path d="M12 17 Q24 4 36 17 Z" fill="${m.accent}" stroke="#3B2820" stroke-width="2" stroke-linejoin="round"/>`;
+            const stroke = '#3E271E';
+
+            let art = '';
+            switch (m.detail) {
+                case 'bird':
+                    art = `
+                        <ellipse cx="24" cy="26" rx="14.5" ry="12.5" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2"/>
+                        <path d="M12 35 Q24 40 36 35" stroke="#D9A7A7" stroke-width="2" stroke-linecap="round" fill="none"/>
+                        <circle cx="19" cy="25" r="1.9" fill="${stroke}"/>
+                        <circle cx="29" cy="25" r="1.9" fill="${stroke}"/>
+                        <ellipse cx="24" cy="27.5" rx="2.2" ry="1.5" fill="#F2B880" stroke="${stroke}" stroke-width="1.2"/>
+                        <ellipse cx="15" cy="28" rx="2.8" ry="1.6" fill="${m.cheek}" opacity="0.85"/>
+                        <ellipse cx="33" cy="28" rx="2.8" ry="1.6" fill="${m.cheek}" opacity="0.85"/>
+                    `;
+                    break;
+                case 'fox':
+                    art = `
+                        <polygon points="10,19 13,7 21,15" fill="#E68A4C" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+                        <polygon points="38,19 35,7 27,15" fill="#E68A4C" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+                        <ellipse cx="24" cy="27" rx="14" ry="11.5" fill="#EB9254" stroke="${stroke}" stroke-width="2.2"/>
+                        <path d="M11 28 Q18 25 24 28 Q30 25 37 28 Q35 36 24 37 Q13 36 11 28 Z" fill="#FFFDF9"/>
+                        <path d="M31 31 Q41 29 41 36 Q37 40 29 37 Z" fill="#E68A4C" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="18.5" cy="25" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="25" r="1.8" fill="${stroke}"/>
+                        <circle cx="24" cy="28" r="1.6" fill="${stroke}"/>
+                        <ellipse cx="14.5" cy="28.5" rx="2.4" ry="1.5" fill="${m.cheek}" opacity="0.8"/>
+                        <ellipse cx="33.5" cy="28.5" rx="2.4" ry="1.5" fill="${m.cheek}" opacity="0.8"/>
+                    `;
+                    break;
+                case 'panda':
+                    art = `
+                        <circle cx="12" cy="14" r="5" fill="#B95A3A" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="36" cy="14" r="5" fill="#B95A3A" stroke="${stroke}" stroke-width="2.2"/>
+                        <ellipse cx="24" cy="26" rx="14.5" ry="12.5" fill="#C96844" stroke="${stroke}" stroke-width="2.2"/>
+                        <path d="M13 24 Q19 20 24 25 Q29 20 35 24 Q36 33 24 35 Q12 33 13 24 Z" fill="#FFFDF9"/>
+                        <circle cx="18.5" cy="25.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="25.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="24" cy="28.5" r="1.7" fill="${stroke}"/>
+                        <ellipse cx="24" cy="36.5" rx="5.5" ry="4" fill="#A84B2D" stroke="${stroke}" stroke-width="1.8"/>
+                        <circle cx="24" cy="36" r="2" fill="#E57373"/>
+                    `;
+                    break;
+                case 'bunny':
+                    art = `
+                        <ellipse cx="18" cy="11.5" rx="3.8" ry="8.5" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2"/>
+                        <ellipse cx="30" cy="11.5" rx="3.8" ry="8.5" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2"/>
+                        <polygon points="14,15 16.5,16.5 14,19 11.5,16.5" fill="#F6D55C" stroke="${stroke}" stroke-width="1.3"/>
+                        <ellipse cx="24" cy="27.5" rx="13.5" ry="12" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="19" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <path d="M22.2 29.5 Q24 31.3 25.8 29.5" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                        <rect x="20" y="32" width="8" height="8" rx="2.5" fill="#E8C5B0" stroke="${stroke}" stroke-width="1.8"/>
+                        <ellipse cx="15" cy="29.5" rx="2.3" ry="1.4" fill="${m.cheek}" opacity="0.85"/>
+                        <ellipse cx="33" cy="29.5" rx="2.3" ry="1.4" fill="${m.cheek}" opacity="0.85"/>
+                    `;
+                    break;
+                case 'koala':
+                    art = `
+                        <circle cx="11.5" cy="22" r="5.5" fill="#B5ABA2" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="36.5" cy="22" r="5.5" fill="#B5ABA2" stroke="${stroke}" stroke-width="2.2"/>
+                        <ellipse cx="24" cy="27.5" rx="13.5" ry="12" fill="#C4BBB2" stroke="${stroke}" stroke-width="2.2"/>
+                        <path d="M18 16 Q24 10 30 16 Z" fill="#D9A773" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="18.5" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <ellipse cx="24" cy="29" rx="2.6" ry="2" fill="#6E5346"/>
+                        <ellipse cx="21" cy="34.5" rx="3.2" ry="2.5" fill="#F5D5B8" stroke="${stroke}" stroke-width="1.6"/>
+                        <ellipse cx="27" cy="34.5" rx="3.2" ry="2.5" fill="#F5D5B8" stroke="${stroke}" stroke-width="1.6"/>
+                    `;
+                    break;
+                case 'axolotl':
+                    art = `
+                        <path d="M12 18 L6 13 M11 23 L5 22 M12 28 L7 31" stroke="#F497B0" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M36 18 L42 13 M37 23 L43 22 M36 28 L41 31" stroke="#F497B0" stroke-width="3.2" stroke-linecap="round"/>
+                        <ellipse cx="24" cy="27.5" rx="13.5" ry="11.5" fill="#FAD2DC" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="18.5" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <path d="M22.5 29.5 Q24 31 25.5 29.5" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                        <rect x="15.5" y="31.5" width="4.5" height="6" rx="1.5" fill="#9A8C98" stroke="${stroke}" stroke-width="1.6"/>
+                        <ellipse cx="14.5" cy="29" rx="2.3" ry="1.4" fill="#F48FB1" opacity="0.8"/>
+                        <ellipse cx="33.5" cy="29" rx="2.3" ry="1.4" fill="#F48FB1" opacity="0.8"/>
+                    `;
+                    break;
+                case 'bear':
+                    art = `
+                        <circle cx="13.5" cy="16" r="4.8" fill="#E8C2B8" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="34.5" cy="16" r="4.8" fill="#E8C2B8" stroke="${stroke}" stroke-width="2.2"/>
+                        <ellipse cx="24" cy="27.5" rx="13.5" ry="12" fill="#F3D4CC" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="18.5" cy="25" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="25" r="1.8" fill="${stroke}"/>
+                        <circle cx="24" cy="27.5" r="1.5" fill="${stroke}"/>
+                        <rect x="17" y="30" width="14" height="9.5" rx="1.5" fill="#C9DEF2" stroke="${stroke}" stroke-width="1.8"/>
+                        <line x1="24" y1="30" x2="24" y2="39.5" stroke="${stroke}" stroke-width="1.5"/>
+                    `;
+                    break;
+                case 'lamb':
+                    art = `
+                        <circle cx="13" cy="16.5" r="4.5" fill="#E5C1B5" stroke="${stroke}" stroke-width="2"/>
+                        <circle cx="35" cy="16.5" r="4.5" fill="#E5C1B5" stroke="${stroke}" stroke-width="2"/>
+                        <path d="M12 24 Q10 15 19 14 Q24 11 29 14 Q38 15 36 24 Q39 34 24 37 Q9 34 12 24 Z" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="18.5" cy="25.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="25.5" r="1.8" fill="${stroke}"/>
+                        <path d="M22.5 28.5 Q24 30 25.5 28.5" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                        <circle cx="12.5" cy="33.5" r="3" fill="#F7B2C4" stroke="${stroke}" stroke-width="1.6"/>
+                        <ellipse cx="32" cy="35" rx="6" ry="3.5" fill="#F8E1C4" stroke="${stroke}" stroke-width="1.7"/>
+                    `;
+                    break;
+                case 'octo':
+                    art = `
+                        <circle cx="13.5" cy="16" r="3.5" fill="#FFF3B0" stroke="${stroke}" stroke-width="1.6"/>
+                        <circle cx="34.5" cy="16" r="3.5" fill="#FFF3B0" stroke="${stroke}" stroke-width="1.6"/>
+                        <path d="M11 27 C11 16 37 16 37 27 C37 35 31 38 24 38 C17 38 11 35 11 27 Z" fill="#E8C6E8" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="19" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <path d="M22.5 29.5 Q24 31 25.5 29.5" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                        <ellipse cx="15" cy="29" rx="2.3" ry="1.4" fill="#F49AC2" opacity="0.8"/>
+                        <ellipse cx="33" cy="29" rx="2.3" ry="1.4" fill="#F49AC2" opacity="0.8"/>
+                    `;
+                    break;
+                case 'otter':
+                    art = `
+                        <circle cx="14" cy="16.5" r="4.2" fill="#B58E71" stroke="${stroke}" stroke-width="2.1"/>
+                        <circle cx="34" cy="16.5" r="4.2" fill="#B58E71" stroke="${stroke}" stroke-width="2.1"/>
+                        <ellipse cx="24" cy="27.5" rx="13" ry="11.5" fill="#C49D80" stroke="${stroke}" stroke-width="2.2"/>
+                        <path d="M22 16 Q32 9 39 17 L24 19 Z" fill="#C8D6E5" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="18.5" cy="25.5" r="1.7" fill="${stroke}"/>
+                        <circle cx="29.5" cy="25.5" r="1.7" fill="${stroke}"/>
+                        <rect x="17" y="29.5" width="14" height="8.5" rx="2.5" fill="#FFFDF9" stroke="${stroke}" stroke-width="1.8"/>
+                    `;
+                    break;
+                case 'chick':
+                    art = `
+                        <path d="M22.5 14 Q23 7 27.5 13.5" fill="#F7D060" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>
+                        <ellipse cx="24" cy="27" rx="14.5" ry="12.5" fill="#F9DC7C" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="18.5" cy="26" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="26" r="1.8" fill="${stroke}"/>
+                        <ellipse cx="24" cy="28.5" rx="2.3" ry="1.6" fill="#F29E6D" stroke="${stroke}" stroke-width="1.3"/>
+                        <ellipse cx="14.5" cy="29" rx="2.5" ry="1.5" fill="#F5A391" opacity="0.85"/>
+                        <ellipse cx="33.5" cy="29" rx="2.5" ry="1.5" fill="#F5A391" opacity="0.85"/>
+                    `;
+                    break;
+                case 'meadow':
+                    art = `
+                        <ellipse cx="24" cy="36.5" rx="13" ry="3.5" fill="#B7D3A8" stroke="${stroke}" stroke-width="1.6"/>
+                        <ellipse cx="24" cy="26.5" rx="14" ry="12" fill="#F7F5EE" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="18.5" cy="25.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="25.5" r="1.8" fill="${stroke}"/>
+                        <ellipse cx="24" cy="28" rx="2.2" ry="1.5" fill="#F2B880" stroke="${stroke}" stroke-width="1.2"/>
+                        <ellipse cx="15" cy="28.5" rx="2.4" ry="1.5" fill="#F2A3A3" opacity="0.8"/>
+                        <ellipse cx="33" cy="28.5" rx="2.4" ry="1.5" fill="#F2A3A3" opacity="0.8"/>
+                    `;
+                    break;
+                case 'penguin':
+                    art = `
+                        <ellipse cx="24" cy="37" rx="13.5" ry="3.5" fill="#C9DFEE" stroke="${stroke}" stroke-width="1.6"/>
+                        <ellipse cx="24" cy="27.5" rx="13.5" ry="11.5" fill="#9EB0C2" stroke="${stroke}" stroke-width="2.2"/>
+                        <path d="M13 17 Q24 7 35 17 Z" fill="#B8C7D9" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="18.5" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <ellipse cx="24" cy="29" rx="2.2" ry="1.5" fill="#F2B880" stroke="${stroke}" stroke-width="1.2"/>
+                    `;
+                    break;
+                case 'deer':
+                    art = `
+                        <ellipse cx="12.5" cy="16.5" rx="4.5" ry="3.2" fill="#D9A374" stroke="${stroke}" stroke-width="2.1"/>
+                        <ellipse cx="35.5" cy="16.5" rx="4.5" ry="3.2" fill="#D9A374" stroke="${stroke}" stroke-width="2.1"/>
+                        <ellipse cx="24" cy="27.5" rx="13.5" ry="12" fill="#E3B286" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="18.5" cy="26" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="26" r="1.8" fill="${stroke}"/>
+                        <circle cx="24" cy="28.5" r="1.6" fill="${stroke}"/>
+                        <circle cx="24" cy="34.5" r="2.8" fill="#F6D55C" stroke="${stroke}" stroke-width="1.6"/>
+                    `;
+                    break;
+                case 'cat':
+                    art = `
+                        <polygon points="12,18 14,9 21,15" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+                        <polygon points="36,18 34,9 27,15" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+                        <ellipse cx="24" cy="27.5" rx="13.5" ry="11.5" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="18.5" cy="26" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="26" r="1.8" fill="${stroke}"/>
+                        <path d="M22.2 29 Q24 31 25.8 29" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                        <path d="M12 31 L18 31 L17 38 L13 38 Z" fill="#B5D6A7" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+                    `;
+                    break;
+                case 'pup':
+                    art = `
+                        <ellipse cx="24" cy="28" rx="13.5" ry="11.5" fill="#F2D399" stroke="${stroke}" stroke-width="2.2"/>
+                        <path d="M11 18 Q24 5 37 18 Z" fill="#A997C9" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+                        <circle cx="18.5" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="26.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="24" cy="29" r="1.6" fill="${stroke}"/>
+                        <rect x="18" y="31.5" width="12" height="8" rx="1.5" fill="#E8B89B" stroke="${stroke}" stroke-width="1.8"/>
+                    `;
+                    break;
+                default:
+                    art = `
+                        <ellipse cx="24" cy="27" rx="14" ry="12.5" fill="#FFFDF9" stroke="${stroke}" stroke-width="2.2"/>
+                        <circle cx="18.5" cy="25.5" r="1.8" fill="${stroke}"/>
+                        <circle cx="29.5" cy="25.5" r="1.8" fill="${stroke}"/>
+                        <path d="M22 28.5 Q24 30.8 26 28.5" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    `;
             }
-            const bodyFill = (m.detail === 'bird' || m.detail === 'bunny' || m.detail === 'lamb' || m.detail === 'cat' || m.detail === 'meadow') ? '#FFFDF9' : m.bg;
+
             return `
                 <svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <rect x="2" y="2" width="44" height="44" rx="22" fill="${m.bg}"/>
-                    ${earsAndHat}
-                    <ellipse cx="24" cy="27" rx="14" ry="12.5" fill="${bodyFill}" stroke="#3B2820" stroke-width="2.2"/>
-                    <circle cx="18.5" cy="25.5" r="1.8" fill="#2C1E16"/>
-                    <circle cx="29.5" cy="25.5" r="1.8" fill="#2C1E16"/>
-                    <ellipse cx="14.5" cy="28.5" rx="2.6" ry="1.6" fill="${m.cheek}" opacity="0.8"/>
-                    <ellipse cx="33.5" cy="28.5" rx="2.6" ry="1.6" fill="${m.cheek}" opacity="0.8"/>
-                    <path d="M22 28.5 Q24 30.8 26 28.5" stroke="#3B2820" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    ${art}
                 </svg>
             `;
         }
@@ -1511,6 +1720,28 @@
             }
             const idx = Math.abs(hash) % MASCOT_COMPANIONS.length;
             return MASCOT_COMPANIONS[idx].id;
+        }
+
+        function generateUniqueNickname(seedKey) {
+            const prefixes = [
+                'Mây Nhỏ', 'Gió Dịu', 'Sao Sáng', 'Nắng Ấm', 'Lá Non',
+                'Sương Mai', 'Tia Nắng', 'Mưa Ngâu', 'Đom Đóm', 'Cỏ Thơm',
+                'Hạt Mầm', 'Bình Yên', 'Chớm Thu', 'Làn Gió', 'Ánh Trăng'
+            ];
+            const endings = [
+                'Dịu Êm', 'Ban Mai', 'Thong Dong', 'Trong Veo', 'An Nhiên',
+                'Nhẹ Nhàng', ' Ấm Áp', 'Tươi Xanh', 'Yên Bình', 'Rạng Rỡ'
+            ];
+            const baseStr = String(seedKey || '').trim();
+            let hash = 0;
+            const source = baseStr || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+            for (let i = 0; i < source.length; i++) {
+                hash = ((hash << 5) - hash) + source.charCodeAt(i);
+                hash |= 0;
+            }
+            const prefix = prefixes[Math.abs(hash) % prefixes.length];
+            const ending = endings[Math.abs(hash * 17 + (Date.now() % 97)) % endings.length].trim();
+            return `${prefix} ${ending}`;
         }
 
         let scenarios = [];
@@ -1530,7 +1761,7 @@
         let confidence = 50;
         let rapport = 50;
         let hasAnsweredCurrent = false;
-        let customGeminiApiKey = '';
+        let mascotCheerIndex = 0;
 
         const PRAISE_QUOTES = [
             { tag: 'Lời khen dịu dàng', text: 'Hôm nay bạn đã giỏi rồi, chỉ riêng việc bạn chịu lắng nghe lòng mình đã rất đáng quý.' },
@@ -1538,7 +1769,19 @@
             { tag: 'Nhịp thở chậm lại', text: 'Nghỉ một chút cũng không sao đâu, bạn không cần phải gồng mình hoàn hảo mọi lúc.' },
             { tag: 'Ghi nhận từng bước nhỏ', text: 'Chậm một nhịp hay nói chưa thật trơn tru cũng chẳng sao, mỗi lần mở lời đều giúp bạn vững vàng hơn.' },
             { tag: 'Sự tử tế của bạn', text: 'Cách bạn quan tâm đến cảm xúc của người khác là một nét đẹp rất riêng mà không phải ai cũng giữ được.' },
-            { tag: 'Tin vào chính mình', text: 'Bạn mang trong mình đủ sự dịu dàng và bản lĩnh để gỡ từng nút thắt nhỏ theo cách của riêng bạn.' }
+            { tag: 'Tin vào chính mình', text: 'Bạn mang trong mình đủ sự dịu dàng và bản lĩnh để gỡ từng nút thắt nhỏ theo cách của riêng bạn.' },
+            { tag: 'Bản lĩnh từng ngày', text: 'Không cần phải nói thật hay mới được lắng nghe, chỉ cần nói bằng sự chân thành là đã đủ giá trị.' },
+            { tag: 'Gỡ rối nhẹ nhàng', text: 'Có những chuyện hôm nay chưa thông suốt, cho mình thêm một ngày để nghĩ thấu cũng chẳng muộn.' },
+            { tag: 'Giữ nhịp bình yên', text: 'Giữa bao tiếng ồn xung quanh, việc bạn giữ được sự điềm tĩnh và tử tế đã là một thành công nhỏ rồi.' },
+            { tag: 'Can đảm bước tới', text: 'Mỗi lần bạn dám mở lời một cách nhẹ nhàng, bạn đang tự mở rộng cánh cửa tự tin cho chính mình.' },
+            { tag: 'Trân trọng nỗ lực', text: 'Đừng so sánh chặng đường của mình với người khác, từng bước nhỏ bạn đi hôm nay đều đang có ý nghĩa.' },
+            { tag: 'Đặt ranh giới ấm áp', text: 'Biết nói “không” đúng lúc và giữ sức cho bản thân là cách yêu thương mình rất trưởng thành.' },
+            { tag: 'Ánh sáng nhỏ trong lòng', text: 'Dù đang hơi chùng xuống, ngọn đèn nhỏ bên trong bạn vẫn đang âm thầm tỏa sáng.' },
+            { tag: 'Khéo léo & thấu cảm', text: 'Khi đặt mình vào vị trí người nghe mà không quên chính mình, lời nói của bạn luôn có sức chạm rất riêng.' },
+            { tag: 'Tha thứ cho sự vội vàng', text: 'Lỡ nói chưa khéo một lần cũng không biến bạn thành người tệ, sửa lại bằng sự chân thành là đủ.' },
+            { tag: 'Khoảng lặng cần thiết', text: 'Hít sâu một hơi, thả lỏng vai một chút — bạn đang làm tốt hơn mình vẫn nghĩ đấy.' },
+            { tag: 'Lời nhắc từ trái tim', text: 'Ý kiến khác biệt không làm bạn lạc lõng, đôi khi chính nó mang lại làn gió mới cho cả tập thể.' },
+            { tag: 'Chúc một ngày dịu êm', text: 'Mong hôm nay của bạn có thật nhiều khoảnh khắc nhẹ nhõm, được thấu hiểu và mỉm cười thật lòng.' }
         ];
 
         let fbApp = null;
@@ -1591,18 +1834,171 @@
                 savedAccountsMap = {};
                 activeAccountKey = '';
                 localGoogleProfile = null;
-                customGeminiApiKey = '';
                 resetGuestStateOnly();
             }
             refreshUserUI();
-            updateAiEngineBadge();
             renderConfideMessages();
         }
 
+        function saveData() {
+            try {
+                localStorage.setItem('ngoloi_scenarios_v1', JSON.stringify(scenarios));
+                if (activeAccountKey) {
+                    savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
+                    localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
+                    localStorage.setItem('ngoloi_active_account_v1', activeAccountKey);
+                } else {
+                    localStorage.removeItem('ngoloi_active_account_v1');
+                }
+            } catch (e) {
+                console.warn('Không thể lưu vào trình duyệt:', e);
+            }
+            refreshUserUI();
+            updateDoorCounts();
+            syncUserProfileToCloud();
+        }
+
+        function loginLocalAccount(explicitAccountKey) {
+            const inputEl = document.getElementById('account-username-input');
+            const rawInput = (typeof explicitAccountKey === 'string' && explicitAccountKey.trim())
+                ? explicitAccountKey.trim()
+                : (inputEl ? inputEl.value.trim() : '');
+            const cleanKey = rawInput.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9._@-]/g, '');
+            if (!cleanKey) {
+                showToast('Bạn hãy nhập tên tài khoản trước nhé!');
+                return;
+            }
+
+            const nickInput = document.getElementById('profile-nickname-input');
+            const typedNick = nickInput && nickInput.value.trim()
+                ? nickInput.value.trim()
+                : generateUniqueNickname(cleanKey);
+
+            activeAccountKey = cleanKey;
+            if (savedAccountsMap[cleanKey]) {
+                applyAccountSnapshot(savedAccountsMap[cleanKey]);
+                if (typedNick) {
+                    userNickname = typedNick;
+                }
+            } else {
+                const fresh = createFreshAccountSnapshot(cleanKey, typedNick);
+                savedAccountsMap[cleanKey] = fresh;
+                applyAccountSnapshot(fresh);
+            }
+
+            try {
+                localStorage.setItem('ngoloi_active_account_v1', activeAccountKey);
+                localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
+            } catch (e) {}
+
+            if (inputEl) inputEl.value = '';
+            refreshUserUI();
+            updateDoorCounts();
+            renderConfideMessages();
+            showToast(`Đã chuyển sang tài khoản "${activeAccountKey}"!`);
+        }
+
+        function logoutAccountSession() {
+            if (activeAccountKey) {
+                savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
+                try {
+                    localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
+                } catch (e) {}
+            }
+            activeAccountKey = '';
+            localGoogleProfile = null;
+            try {
+                localStorage.removeItem('ngoloi_active_account_v1');
+                localStorage.removeItem('ngoloi_local_google_v1');
+            } catch (e) {}
+            resetGuestStateOnly();
+            refreshUserUI();
+            updateDoorCounts();
+            renderConfideMessages();
+        }
+
+        function renderSavedAccountsChips() {
+            const container = document.getElementById('saved-accounts-list');
+            if (!container) return;
+            const keys = Object.keys(savedAccountsMap || {});
+            if (keys.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = keys.slice(0, 6).map(k => {
+                const isActive = k === activeAccountKey;
+                return `
+                    <button type="button" onclick="loginLocalAccount('${escapeHtml(k)}')"
+                            class="px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors ${isActive ? 'bg-moss-700 text-parchment-50 border-moss-700' : 'bg-parchment-50 hover:bg-parchment-200 text-ink-800 border-brass-500/35'}">
+                        ${escapeHtml(k)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function refreshUserUI() {
+            const nickEl = document.getElementById('header-nickname-text');
+            if (nickEl) nickEl.textContent = userNickname;
+            const praiseNickEl = document.getElementById('praise-nickname-span');
+            if (praiseNickEl) praiseNickEl.textContent = userNickname;
+            const spinEl = document.getElementById('praise-spin-count');
+            if (spinEl) spinEl.textContent = praiseSpinCount;
+
+            const mNick = document.getElementById('profile-nickname-input');
+            if (mNick && document.activeElement !== mNick) {
+                mNick.value = userNickname;
+            }
+
+            renderMascotUi();
+            renderSavedAccountsChips();
+
+            const badge = document.getElementById('cloud-status-badge');
+            const authLabel = document.getElementById('auth-account-label');
+            const authSub = document.getElementById('auth-account-sub');
+            const accountPill = document.getElementById('active-account-pill');
+            const signOutBtn = document.getElementById('google-signout-btn');
+
+            if (fbUser && !fbUser.isAnonymous) {
+                if (badge) {
+                    badge.textContent = 'Google';
+                    badge.classList.remove('hidden');
+                }
+                if (accountPill) accountPill.textContent = fbUser.email || 'Tài khoản Google';
+                if (authLabel) authLabel.textContent = `Đã đăng nhập: ${fbUser.displayName || fbUser.email || userNickname}`;
+                if (authSub) authSub.textContent = 'Biệt danh, linh vật, tiến độ & tâm sự của bạn đang được lưu đồng bộ trên tài khoản Google.';
+                if (signOutBtn) signOutBtn.classList.remove('hidden');
+            } else if (localGoogleProfile && localGoogleProfile.email) {
+                if (badge) {
+                    badge.textContent = 'Google';
+                    badge.classList.remove('hidden');
+                }
+                if (accountPill) accountPill.textContent = localGoogleProfile.email;
+                if (authLabel) authLabel.textContent = `Tài khoản Google: ${localGoogleProfile.name || userNickname}`;
+                if (authSub) authSub.textContent = `Đang lưu tách biệt cho ${localGoogleProfile.email} trên trình duyệt này.`;
+                if (signOutBtn) signOutBtn.classList.remove('hidden');
+            } else if (activeAccountKey) {
+                if (badge) {
+                    badge.textContent = activeAccountKey;
+                    badge.classList.remove('hidden');
+                }
+                if (accountPill) accountPill.textContent = activeAccountKey;
+                if (authLabel) authLabel.textContent = `Đang dùng tài khoản: ${activeAccountKey}`;
+                if (authSub) authSub.textContent = 'Mọi lời nhắn đã mở, mẩu chuyện đã thử và nhật ký tâm sự đều được tách riêng theo tài khoản này.';
+                if (signOutBtn) signOutBtn.classList.remove('hidden');
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (accountPill) accountPill.textContent = 'Khách tạm';
+                if (authLabel) authLabel.textContent = 'Chế độ người dùng cá nhân';
+                if (authSub) authSub.textContent = 'Nhập tên tài khoản riêng hoặc bấm Đăng nhập Google để mỗi người có dữ liệu và linh vật riêng.';
+                if (signOutBtn) signOutBtn.classList.add('hidden');
+            }
+        }
+
         function resetGuestStateOnly() {
+            const sessionSeed = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
             completedIds = [];
-            userNickname = 'Người bạn nhỏ';
-            userMascotId = MASCOT_COMPANIONS[0].id;
+            userNickname = generateUniqueNickname(sessionSeed);
+            userMascotId = pickMascotForAccount(sessionSeed);
             choiceHistoryCount = 0;
             praiseSpinCount = 0;
             confideMessages = [];
@@ -1611,7 +2007,7 @@
         function createFreshAccountSnapshot(accountKey, preferredNickname) {
             const cleanNick = (preferredNickname && preferredNickname.trim())
                 ? preferredNickname.trim()
-                : 'Người bạn nhỏ';
+                : generateUniqueNickname(accountKey);
             return {
                 accountKey: accountKey,
                 nickname: cleanNick,
@@ -1625,7 +2021,9 @@
         }
 
         function applyAccountSnapshot(acc) {
-            userNickname = (acc && acc.nickname && acc.nickname.trim()) ? acc.nickname.trim() : 'Người bạn nhỏ';
+            userNickname = (acc && acc.nickname && acc.nickname.trim())
+                ? acc.nickname.trim()
+                : generateUniqueNickname(acc && acc.accountKey);
             userMascotId = (acc && acc.mascotId && MASCOT_COMPANIONS.some(m => m.id === acc.mascotId))
                 ? acc.mascotId
                 : pickMascotForAccount(acc && acc.accountKey);
@@ -1692,174 +2090,35 @@
                     `;
                 }).join('');
             }
+
+            const floatSvg = document.getElementById('floating-mascot-svg');
+            const floatName = document.getElementById('floating-mascot-name');
+            if (floatSvg) {
+                floatSvg.innerHTML = renderMascotSvg(currentMascot.id, 44);
+            }
+            if (floatName) {
+                floatName.textContent = currentMascot.name;
+            }
         }
 
-        function saveData() {
-            try {
-                localStorage.setItem('ngoloi_scenarios_v1', JSON.stringify(scenarios));
-                localStorage.setItem('ngoloi_completed_v1', JSON.stringify(completedIds));
-                localStorage.setItem('ngoloi_nickname_v1', userNickname);
-                localStorage.setItem('ngoloi_choices_count_v1', String(choiceHistoryCount));
-                localStorage.setItem('ngoloi_spins_count_v1', String(praiseSpinCount));
-                localStorage.setItem('ngoloi_confide_v1', JSON.stringify(confideMessages));
-
-                if (activeAccountKey) {
-                    savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
-                    localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
-                    localStorage.setItem('ngoloi_active_account_v1', activeAccountKey);
-                }
-            } catch (e) {}
-            refreshUserUI();
-            syncUserProfileToCloud();
-        }
-
-        function loginLocalAccount(presetKey) {
-            const inputEl = document.getElementById('account-username-input');
-            const raw = typeof presetKey === 'string'
-                ? presetKey
-                : (inputEl ? inputEl.value : '');
-            const cleanKey = String(raw || '').trim().toLowerCase();
-            if (!cleanKey) {
-                showToast('Bạn hãy nhập tên tài khoản để lưu nhé!');
-                if (inputEl) inputEl.focus();
-                return;
-            }
-
-            if (activeAccountKey && activeAccountKey !== cleanKey && savedAccountsMap[activeAccountKey]) {
-                savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
-            }
-
-            activeAccountKey = cleanKey;
-            if (savedAccountsMap[cleanKey]) {
-                applyAccountSnapshot(savedAccountsMap[cleanKey]);
-                showToast(`Đã đăng nhập tài khoản "@${cleanKey}" — khôi phục dữ liệu riêng!`);
-            } else {
-                const nickInputVal = document.getElementById('profile-nickname-input')?.value?.trim();
-                const freshSnap = createFreshAccountSnapshot(cleanKey, nickInputVal);
-                savedAccountsMap[cleanKey] = freshSnap;
-                applyAccountSnapshot(freshSnap);
-                showToast(`Đã tạo tài khoản mới "@${cleanKey}" (bắt đầu từ 0 lời nhắn)!`);
-            }
-
-            try {
-                localStorage.setItem('ngoloi_active_account_v1', activeAccountKey);
-                localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
-            } catch (e) {}
-
-            saveData();
-            updateDoorCounts();
-            renderConfideMessages();
-            refreshUserUI();
-        }
-
-        function logoutAccountSession() {
-            if (activeAccountKey && savedAccountsMap[activeAccountKey]) {
-                savedAccountsMap[activeAccountKey] = buildAccountSnapshot();
-                try {
-                    localStorage.setItem('ngoloi_accounts_v1', JSON.stringify(savedAccountsMap));
-                } catch (e) {}
-            }
-            activeAccountKey = '';
-            resetGuestStateOnly();
-            try {
-                localStorage.removeItem('ngoloi_active_account_v1');
-            } catch (e) {}
-            updateDoorCounts();
-            renderConfideMessages();
-            refreshUserUI();
-            showToast('Đã đăng xuất khỏi tài khoản.');
-        }
-
-        function renderSavedAccountsChips() {
-            const box = document.getElementById('saved-accounts-list');
-            if (!box) return;
-            const keys = Object.keys(savedAccountsMap);
-            if (keys.length === 0) {
-                box.innerHTML = '';
-                return;
-            }
-            box.innerHTML = `<span class="text-[10px] text-ink-600 mr-1">Đã lưu:</span>` + keys.slice(0, 6).map(k => {
-                const isCurr = k === activeAccountKey;
-                return `
-                    <button type="button" onclick="loginLocalAccount('${escapeHtml(k)}')"
-                            class="px-2 py-0.5 rounded text-[10px] font-bold border transition-colors ${isCurr ? 'bg-moss-700 text-parchment-50 border-brass-300' : 'bg-parchment-50 hover:bg-parchment-200 text-ink-800 border-brass-500/35'}">
-                        @${escapeHtml(k)}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function refreshUserUI() {
-            const nickEl = document.getElementById('header-nickname-text');
-            if (nickEl) nickEl.textContent = userNickname;
-            const praiseNickEl = document.getElementById('praise-nickname-span');
-            if (praiseNickEl) praiseNickEl.textContent = userNickname;
-            const spinEl = document.getElementById('praise-spin-count');
-            if (spinEl) spinEl.textContent = praiseSpinCount;
-
-            const mNick = document.getElementById('profile-nickname-input');
-            if (mNick && document.activeElement !== mNick) {
-                mNick.value = userNickname;
-            }
-            const accInput = document.getElementById('account-username-input');
-            if (accInput && document.activeElement !== accInput && activeAccountKey) {
-                accInput.value = activeAccountKey;
-            }
-
-            const badge = document.getElementById('cloud-status-badge');
-            const activePill = document.getElementById('active-account-pill');
-            const authLabel = document.getElementById('auth-account-label');
-            const authSub = document.getElementById('auth-account-sub');
-            const signOutBtn = document.getElementById('google-signout-btn');
-
-            renderMascotUi();
-            renderSavedAccountsChips();
-
-            if (fbUser && !fbUser.isAnonymous) {
-                if (badge) {
-                    badge.textContent = 'Google';
-                    badge.classList.remove('hidden');
-                }
-                if (activePill) activePill.textContent = `Google: ${fbUser.displayName || fbUser.email || userNickname}`;
-                if (authLabel) authLabel.textContent = `Đã đăng nhập: ${fbUser.displayName || fbUser.email || userNickname}`;
-                if (authSub) authSub.textContent = 'Biệt danh, tiến độ & tâm sự của bạn đang được lưu đồng bộ trên tài khoản Google.';
-                if (signOutBtn) {
-                    signOutBtn.textContent = 'Đăng xuất';
-                    signOutBtn.onclick = signOutGoogleAccount;
-                    signOutBtn.classList.remove('hidden');
-                }
-            } else if (localGoogleProfile && activeAccountKey) {
-                if (badge) {
-                    badge.textContent = 'Google';
-                    badge.classList.remove('hidden');
-                }
-                if (activePill) activePill.textContent = `Google: ${localGoogleProfile.email}`;
-                if (authLabel) authLabel.textContent = `Đã đăng nhập Google: ${localGoogleProfile.name}`;
-                if (authSub) authSub.textContent = `Tài khoản ${localGoogleProfile.email} đang lưu biệt danh, linh vật và tiến độ riêng của bạn.`;
-                if (signOutBtn) {
-                    signOutBtn.textContent = 'Đăng xuất Google';
-                    signOutBtn.onclick = signOutGoogleAccount;
-                    signOutBtn.classList.remove('hidden');
-                }
-            } else if (activeAccountKey) {
-                if (badge) {
-                    badge.textContent = `@${activeAccountKey}`;
-                    badge.classList.remove('hidden');
-                }
-                if (activePill) activePill.textContent = `Tài khoản: @${activeAccountKey}`;
-                if (authLabel) authLabel.textContent = `Đang đăng nhập tài khoản @${activeAccountKey}`;
-                if (authSub) authSub.textContent = 'Mọi thay đổi về biệt danh, số mẩu chuyện đã thử, vòng xoay và tâm sự đều tự lưu cho tài khoản này.';
-                if (signOutBtn) {
-                    signOutBtn.textContent = 'Đăng xuất tài khoản';
-                    signOutBtn.onclick = logoutAccountSession;
-                    signOutBtn.classList.remove('hidden');
-                }
-            } else {
-                if (badge) badge.classList.add('hidden');
-                if (activePill) activePill.textContent = 'Khách tạm';
-                if (authLabel) authLabel.textContent = 'Chế độ người dùng cá nhân';
-                if (authSub) authSub.textContent = 'Nhập tên tài khoản để lưu trữ hành trình riêng cho lần sau, hoặc bấm Đăng nhập Google.';
-                if (signOutBtn) signOutBtn.classList.add('hidden');
+        function cycleFloatingMascotCheer() {
+            const currentMascot = MASCOT_COMPANIONS.find(m => m.id === userMascotId) || MASCOT_COMPANIONS[0];
+            const cheers = [
+                `${currentMascot.name} luôn ở đây cùng ${userNickname}! Thử mở một cánh cửa hoặc quay vòng xoay nhé.`,
+                `Nếu đang ngại mở lời, ${currentMascot.name} gợi ý ${userNickname} cứ bắt đầu thật nhẹ nhàng thôi!`,
+                `${currentMascot.trait} — hôm nay ${userNickname} đã làm tốt lắm rồi đó!`,
+                `Cần gỡ rối chuyện gì thì ghé Cánh Cửa IV tâm sự với Người Lắng Nghe nha ${userNickname}!`
+            ];
+            mascotCheerIndex = (mascotCheerIndex + 1) % cheers.length;
+            const cornerEl = document.getElementById('floating-mascot-corner');
+            const lineEl = document.getElementById('floating-mascot-line');
+            if (lineEl) lineEl.textContent = cheers[mascotCheerIndex];
+            if (cornerEl) {
+                cornerEl.classList.add('bubble-visible');
+                clearTimeout(window._mascotBubbleTimer);
+                window._mascotBubbleTimer = setTimeout(() => {
+                    cornerEl.classList.remove('bubble-visible');
+                }, 4200);
             }
         }
 
@@ -1873,8 +2132,9 @@
         }
 
         function saveNicknameFromModal() {
-            const val = document.getElementById('profile-nickname-input').value.trim();
-            userNickname = val || 'Người bạn nhỏ';
+            const inputEl = document.getElementById('profile-nickname-input');
+            const val = inputEl ? inputEl.value.trim() : '';
+            userNickname = val || generateUniqueNickname(activeAccountKey || userNickname);
             saveData();
             closeProfileModal();
             showToast(`Đã lưu biệt danh "${userNickname}"!`);
@@ -2033,17 +2293,17 @@
 
             const nickVal = document.getElementById('profile-nickname-input')?.value?.trim();
             const accVal = document.getElementById('account-username-input')?.value?.trim();
-            const baseSeed = accVal || (nickVal && nickVal !== 'Người bạn nhỏ' ? nickVal : 'ban.nho');
+            const baseSeed = accVal || nickVal || `ban-${Date.now().toString(36).slice(-4)}`;
             const slug = baseSeed
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
                 .toLowerCase()
-                .replace(/[^a-z0-9.]/g, '') || 'ban.nho';
+                .replace(/[^a-z0-9.]/g, '') || `ban${Date.now().toString(36).slice(-4)}`;
             const googleEmail = `${slug}@gmail.com`;
-            const displayName = (nickVal && nickVal !== 'Người bạn nhỏ') ? nickVal : (accVal || 'Bạn Nhỏ Google');
+            const displayName = nickVal || generateUniqueNickname(slug);
 
             loginLocalAccount(`google_${slug}`);
-            if (userNickname === 'Người bạn nhỏ') {
+            if (displayName) {
                 userNickname = displayName;
             }
             localGoogleProfile = {
@@ -2183,54 +2443,6 @@
             }
         }
 
-        function toggleApiKeyBox() {
-            const box = document.getElementById('confide-api-key-box');
-            const input = document.getElementById('gemini-api-key-input');
-            if (!box) return;
-            box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden') && input) {
-                input.value = customGeminiApiKey;
-                input.focus();
-            }
-        }
-
-        function updateAiEngineBadge() {
-            const badge = document.getElementById('ai-engine-badge');
-            if (!badge) return;
-            if (customGeminiApiKey && customGeminiApiKey.trim().length > 10) {
-                badge.textContent = 'Đã kết nối Gemini AI';
-            } else {
-                badge.textContent = 'Trợ lý đồng cảm sẵn sàng';
-            }
-        }
-
-        function saveGeminiApiKey() {
-            const input = document.getElementById('gemini-api-key-input');
-            if (!input) return;
-            customGeminiApiKey = input.value.trim();
-            try {
-                if (customGeminiApiKey) {
-                    localStorage.setItem('ngoloi_gemini_api_key_v1', customGeminiApiKey);
-                } else {
-                    localStorage.removeItem('ngoloi_gemini_api_key_v1');
-                }
-            } catch (e) {}
-            updateAiEngineBadge();
-            document.getElementById('confide-api-key-box').classList.add('hidden');
-            showToast(customGeminiApiKey ? 'Đã lưu Gemini API Key cho góc tâm sự!' : 'Đã xóa API Key, dùng trợ lý đồng cảm tích hợp.');
-        }
-
-        function clearGeminiApiKey() {
-            customGeminiApiKey = '';
-            const input = document.getElementById('gemini-api-key-input');
-            if (input) input.value = '';
-            try {
-                localStorage.removeItem('ngoloi_gemini_api_key_v1');
-            } catch (e) {}
-            updateAiEngineBadge();
-            showToast('Đã gỡ API Key, chuyển về trợ lý đồng cảm tích hợp.');
-        }
-
         function handleConfideKeydown(event) {
             if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
@@ -2331,73 +2543,41 @@
 
             if (/(nhóm|lớp|thuyết trình|phát biểu|bạn bè|ý kiến|ý tưởng|thầy|cô)/i.test(lower)) {
                 const replies = [
-                    `Mình hiểu cảm giác chần chừ của ${name} khi đứng trước tập thể hoặc nhóm bạn. Sợ ý mình khác số đông hay sợ làm mất thời gian của mọi người là tâm lý rất tự nhiên. Nếu mở lời bằng một câu nhẹ như “Mình thấy hướng hiện tại ổn rồi, mình góp thêm một góc nhìn nhỏ này mọi người xem thử nhé”, ${name} sẽ thấy nhẹ áp lực hơn hẳn đấy. Điều gì ở cuộc trò chuyện đó khiến ${name} ngại nhất?`,
-                    `Nghe ${name} kể, mình thấy bạn rất để tâm tới cảm xúc của mọi người xung quanh nên mới đắn đo như vậy. Nhưng một góc nhìn khác biệt không hề làm phiền tập thể đâu, ngược lại nó giúp bài làm hoặc cuộc thảo luận phong phú hơn. ${name} thử viết trước 1–2 câu mở đầu ngắn gọn ngay ở đây với mình xem sao nhé?`
+                    `Mình hiểu cảm giác chần chừ của ${name} khi đứng trước tập thể hoặc nhóm bạn. Sợ ý mình khác số đông hay sợ làm mất thời gian của mọi người là tâm lý rất tự nhiên. Khuyên ${name} một mẹo nhỏ: đừng đợi đến lúc nói thật trơn tru mới mở lời, cứ thử mở đầu bằng một câu nhẹ như “Mình thấy hướng hiện tại ổn rồi, mình góp thêm một góc nhìn nhỏ này mọi người xem thử nhé”. Điều gì ở tình huống đó làm ${name} ngại nhất?`,
+                    `Nghe ${name} kể, mình thấy bạn rất để tâm tới cảm xúc của mọi người xung quanh nên mới đắn đo như vậy. Một ý kiến khác biệt không hề làm khó tập thể đâu, trái lại nó giúp bài làm hoặc cuộc thảo luận có chiều sâu hơn. Lời khuyên cho ${name} là ghi nhanh 2 ý chính trước khi nói để giữ nhịp bình tĩnh — thử viết nháp 1 câu mở lời ngay ở đây với mình xem sao nhé?`
                 ];
                 return replies[turnSeed % replies.length];
             }
 
             if (/(nhà|ba|mẹ|bố|má|gia đình|việc nhà|người thân)/i.test(lower)) {
                 const replies = [
-                    `Với người thân trong nhà, đôi khi mình càng thương lại càng khó mở lời vì sợ ba mẹ buồn hoặc hiểu lầm. ${name} không cần phải nói hết mọi thứ trong một lần đâu — chỉ cần chọn lúc cả nhà thư thả và bắt đầu từ nhu cầu thật của mình kèm sự lắng nghe là đủ ấm áp rồi. Hiện tại ${name} đang muốn ba mẹ hiểu rõ nhất điều gì?`,
-                    `Mình cảm nhận được sự chu đáo của ${name} khi luôn nghĩ cho gia đình trước. Khi trao đổi với ba mẹ, việc nêu rõ thời gian hoặc mong muốn cụ thể của bản thân sẽ giúp người lớn yên tâm hơn nhiều. Nếu tập nói trước một câu mở lời với ba mẹ ngay lúc này, ${name} sẽ bắt đầu thế nào?`
+                    `Với người thân trong nhà, đôi khi mình càng thương lại càng khó mở lời vì sợ ba mẹ buồn hoặc hiểu lầm. Mình khuyên ${name} không cần phải giải quyết hết mọi thứ trong một lần đâu — hãy chọn lúc cả nhà đang thư thả, bắt đầu từ việc ghi nhận sự lo lắng của ba mẹ rồi mới nói rõ mong muốn của mình. Hiện tại ${name} đang muốn ba mẹ hiểu rõ nhất điều gì?`,
+                    `Mình cảm nhận được sự chu đáo của ${name} khi luôn nghĩ cho gia đình trước. Khi trao đổi chuyện học hay lịch sinh hoạt với ba mẹ, việc nêu rõ khung thời gian hoặc cách sắp xếp cụ thể sẽ giúp người lớn yên tâm hơn nhiều. Nếu tập nói trước một câu mở lời với ba mẹ ngay lúc này, ${name} sẽ nói thế nào?`
                 ];
                 return replies[turnSeed % replies.length];
             }
 
             if (/(mệt|áp lực|thi|kiểm tra|điểm|học|chán|buồn|lo|sợ|căng thẳng)/i.test(lower)) {
                 const replies = [
-                    `Nghe ${name} nói vậy, mình thấy bạn đã gồng mình cố gắng khá nhiều rồi. Khi đầu óc đang mệt hoặc lo lắng, việc tạm dừng lại vài phút để thở chậm và gọi tên cảm xúc như lúc này là điều rất cần thiết. Hôm nay ${name} đã kịp nghỉ ngơi một chút nào chưa, hay có việc gì đang đè nặng nhất?`,
-                    `${name} ơi, không phải lúc nào mình cũng cần phải thật mạnh mẽ hay hoàn hảo đâu. Cứ cho phép bản thân chậm lại một nhịp, chia nhỏ việc đang làm thành từng phần thật nhỏ thôi. Kể thêm cho mình nghe điều gì đang làm ${name} thấy áp lực nhất nhé?`
+                    `Nghe ${name} nói vậy, mình thấy bạn đã gồng mình cố gắng khá nhiều rồi. Khi đầu óc đang mệt hoặc căng thẳng, lời khuyên đầu tiên cho ${name} là đừng ép mình phải giải quyết liền — hãy tạm dừng vài phút, thở chậm và chia việc đang làm thành từng phần thật nhỏ. Hôm nay ${name} đã kịp nghỉ ngơi một chút nào chưa, hay có chuyện gì đang đè nặng nhất?`,
+                    `${name} ơi, không phải lúc nào mình cũng cần phải thật mạnh mẽ hay hoàn hảo đâu. Cho phép bản thân chậm lại một nhịp không phải là lười biếng, mà là cách giữ sức để đi đường dài. Kể thêm cho mình nghe điều gì đang làm ${name} thấy áp lực nhất nhé?`
                 ];
                 return replies[turnSeed % replies.length];
             }
 
             if (raw.length <= 18) {
-                return `Mình đang ngồi đây lắng nghe ${name} nè. Có chuyện gì ở lớp, ở nhà hay một suy nghĩ nào đang khiến ${name} băn khoăn chưa biết mở lời sao thì cứ viết ra thoải mái nhé!`;
+                return `Mình đang ngồi đây lắng nghe ${name} nè. Có chuyện gì ở lớp, ở nhà hay một suy nghĩ nào đang khiến ${name} băn khoăn chưa biết mở lời sao thì cứ viết ra thoải mái nhé — mình sẽ cùng ${name} gỡ từng chút một!`;
             }
 
             const generalReplies = [
-                `Cảm ơn ${name} đã tin tưởng kể ra điều này. Nhiều khi thứ làm mình nặng lòng không phải là chuyện quá lớn, mà là cảm giác phải giữ suy nghĩ thật ở trong lòng một mình. Theo ${name}, nếu được chọn một cách mở lời thật nhẹ nhàng cho chuyện này, bạn muốn người đối diện hiểu điều gì đầu tiên?`,
-                `Mình nghe thấy sự chân thành trong những dòng ${name} vừa viết. Đôi khi chưa cần giải quyết xong ngay lập tức, chỉ cần diễn đạt được rõ ràng cảm xúc của mình như vừa rồi cũng là một bước dũng cảm rồi. ${name} có muốn thử viết nháp câu nói mà bạn định ngỏ lời để tụi mình cùng chỉnh cho tự nhiên hơn không?`
+                `Cảm ơn ${name} đã tin tưởng kể ra điều này. Nhiều khi thứ làm mình nặng lòng không phải là chuyện quá lớn, mà là cảm giác phải giữ suy nghĩ thật ở trong lòng một mình. Mình khuyên ${name} hãy gọi tên cảm xúc thật của mình trước, rồi chọn một cách nói ngắn gọn, chân thành nhất để bắt đầu. Theo ${name}, bạn muốn người đối diện hiểu điều gì đầu tiên?`,
+                `Mình nghe thấy sự chân thành trong những dòng ${name} vừa viết. Đôi khi chưa cần giải quyết xong ngay lập tức, chỉ cần diễn đạt được rõ ràng cảm xúc của mình như vừa rồi cũng là một bước dũng cảm rồi. ${name} có muốn thử viết nháp câu nói mà bạn định ngỏ lời để tụi mình cùng chỉnh cho tự nhiên và dễ nghe hơn không?`
             ];
             return generalReplies[turnSeed % generalReplies.length];
         }
 
         async function requestConfideAIReply(latestUserText) {
-            const systemInstruction = `Bạn là người bạn lắng nghe tâm sự ấm áp, tinh tế và đồng cảm trong không gian "Chuyện Riêng Mình" của ấn phẩm Ngỏ Lời. Người trò chuyện có biệt danh là "${userNickname}". Hãy phản hồi bằng tiếng Việt tự nhiên, chân thành, không phán xét, không dùng văn mẫu sáo rỗng hay giáo điều. Lắng nghe cảm xúc trước, sau đó gợi mở một bước nhỏ nhẹ nhàng nếu phù hợp, giữ độ dài vừa phải (khoảng 3-5 câu).`;
-
-            const recentHistory = confideMessages.slice(-8).map(item => ({
-                role: item.role === 'user' ? 'user' : 'model',
-                parts: [{ text: item.text }]
-            }));
-            if (recentHistory.length === 0) {
-                recentHistory.push({ role: 'user', parts: [{ text: latestUserText }] });
-            }
-
-            const apiKey = (customGeminiApiKey || '').trim();
-            if (apiKey) {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: recentHistory,
-                            systemInstruction: { parts: [{ text: systemInstruction }] }
-                        })
-                    });
-                    if (response.ok) {
-                        const result = await response.json();
-                        const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (aiText && aiText.trim()) {
-                            return aiText.trim();
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            await new Promise(r => setTimeout(r, 450));
+            await new Promise(r => setTimeout(r, 420));
             return buildEmpatheticSmartReply(latestUserText);
         }
 
